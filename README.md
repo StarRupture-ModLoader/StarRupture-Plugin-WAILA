@@ -45,6 +45,8 @@ A card shows up to twelve rows, and a long From, To or Stored row can take up to
 
 The Go To Target key works through the [Go to Item](https://github.com/StarRupture-ModLoader/StarRupture-Plugin-GoToItem) plugin, version 0.1.0 or newer: press it on a building and Go to Item marks it, showing the item a production building makes. Without Go to Item, or with it turned off, the key does nothing and the card works as usual. It also does nothing while the Escape menu, the map or another screen with the game's cursor is up.
 
+<img src="images/go-to-target.png" width="480" alt="A building marked with Go to Item beside its WAILA card">
+
 ## Requirements
 
 - Visual Studio 2022 (MSVC v143, C++20)
