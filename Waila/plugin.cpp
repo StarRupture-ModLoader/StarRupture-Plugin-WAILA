@@ -55,7 +55,7 @@ static void Activate()
 static void OnWorldBeginPlay(SDK::UWorld* world, const char* worldName)
 {
 	LOG_DEBUG("OnWorldBeginPlay: world=%p name=%s", world, worldName ? worldName : "(null)");
-	if (worldName && strcmp(worldName, "ChimeraMain") == 0)
+	if (worldName && _stricmp(worldName, "ChimeraMain") == 0)
 		Activate();
 }
 

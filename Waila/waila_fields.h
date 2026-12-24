@@ -265,7 +265,7 @@ namespace Waila::Fields
 			return unique;
 
 		unique = item->Class ? item->Class->GetName() : std::string();
-		if (unique.size() > 2 && unique.compare(unique.size() - 2, 2, "_C") == 0)
+		if (unique.size() > 2 && _stricmp(unique.c_str() + unique.size() - 2, "_C") == 0)
 			unique.resize(unique.size() - 2);
 		return unique;
 	}
