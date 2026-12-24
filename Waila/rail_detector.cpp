@@ -56,12 +56,12 @@ namespace Waila
 		{
 			const AActor*                             rail = nullptr;
 			std::chrono::steady_clock::time_point     stamp{};
-			uint32_t                                  switches  = 0;       // the features it was built under
-			bool                                      found     = false;   // the Mass walk could start from the rail
-			bool                                      linked    = false;   // it found a building or storage linked to the rail
-			bool                                      truncated = false;
-			float                                     capacity  = -1.0f;   // items a minute; negative when unread
-			bool                                      starvedFeeder = false;   // a maker upstream is short of an input
+			uint32_t                                  switches      = 0;     // the features it was built under
+			bool                                      found         = false; // the Mass walk could start from the rail
+			bool                                      linked        = false; // it found a building or storage linked to the rail
+			bool                                      truncated     = false;
+			float                                     capacity      = -1.0f; // items a minute; negative when unread
+			bool                                      starvedFeeder = false; // a maker upstream is short of an input
 			std::vector<RailNetwork::FlowPart>        parts;
 			std::vector<RailNetwork::ItemFlow>        flows;
 			std::unordered_map<std::string, ItemInfo> items;
@@ -90,8 +90,7 @@ namespace Waila
 		void TakeRate(RailNetwork::FlowPart& part, const PackageRates::Rate& rate)
 		{
 			part.unrated = !rate.known;
-			if (!rate.known)
-				return;
+			if (!rate.known) return;
 			part.full = rate.full;
 			part.now  = rate.now;
 			// A feeder whose connections have all stopped sending can make
@@ -123,30 +122,27 @@ namespace Waila
 		bool CrafterWorkOf(ACrCrafter* crafter, CrafterWork& out)
 		{
 			UCrCraftingComponent* comp = Fields::ValueOr<UCrCraftingComponent*>(Fields::CraftComponent, crafter, nullptr);
-			if (!comp)
-				return false;
+			if (!comp) return false;
 
 			const FCrCraftingFragment* frag = nullptr;
-			if (auto fnGetFrag = Waila::Functions::GetCraftingFragment())
-				frag = fnGetFrag(comp);
+			if (auto fnGetFrag = Waila::Functions::GetCraftingFragment()) frag = fnGetFrag(comp);
 
 			// ItemsToCraft is empty while a crafter waits for input (seen on every
 			// crafter just after a save loads); the fragment still holds the recipe
 			// the player picked (INFERRED).
-			const Fields::QueuedCraft first = Fields::FirstQueuedCraft(comp);
-			const bool queued = first.recipe != nullptr;
+			const Fields::QueuedCraft first  = Fields::FirstQueuedCraft(comp);
+			const bool                queued = first.recipe != nullptr;
 
-			UAuItemRecipeData* recipe = queued ? first.recipe
-									: frag     ? static_cast<UAuItemRecipeData*>(Fields::ValueOr<UCrItemRecipeData*>(Fields::FragSelected, frag, nullptr))
-												: nullptr;
-			if (!recipe)
-				return false;
+			UAuItemRecipeData* recipe =
+				queued ? first.recipe
+				: frag ? static_cast<UAuItemRecipeData*>(Fields::ValueOr<UCrItemRecipeData*>(Fields::FragSelected, frag, nullptr))
+				       : nullptr;
+			if (!recipe) return false;
 
 			const FCrCraftingSettings* settings = Fields::CraftingSettings.In(crafter);
-			out.recipe      = recipe;
-			out.outputCount = queued ? first.outputCount : 0;
-			out.speed       = frag ? Fields::ValueOr<float>(Fields::FragSpeed, frag)
-			                       : Fields::ValueOr<float>(Fields::SettingsSpeed, settings);
+			out.recipe                          = recipe;
+			out.outputCount                     = queued ? first.outputCount : 0;
+			out.speed = frag ? Fields::ValueOr<float>(Fields::FragSpeed, frag) : Fields::ValueOr<float>(Fields::SettingsSpeed, settings);
 			return true;
 		}
 
@@ -158,15 +154,16 @@ namespace Waila
 			outItem = nullptr;
 
 			CrafterWork work;
-			if (!CrafterWorkOf(crafter, work))
-				return false;
+			if (!CrafterWorkOf(crafter, work)) return false;
 			outItem = work.recipe->GetItemDataBase();
-			if (!outItem)
-				return false;
+			if (!outItem) return false;
 			return RecipeRate(work.recipe, work.outputCount, work.speed, outFull);
 		}
 
-		RailNetwork::Vec3 ToVec(const FVector& v) { return { v.X, v.Y, v.Z }; }
+		RailNetwork::Vec3 ToVec(const FVector& v)
+		{
+			return { v.X, v.Y, v.Z };
+		}
 
 		// The buildings drones serve, fetched once per scan. The scene holds their
 		// bounds and floor height at the same indices; the crafter pointers (null
@@ -180,8 +177,7 @@ namespace Waila
 			for (int32_t i = 0; i < all.Num(); ++i)
 			{
 				AActor* building = all[i];
-				if (!building || !UKismetSystemLibrary::IsValid(building))
-					continue;
+				if (!building || !UKismetSystemLibrary::IsValid(building)) continue;
 
 				ACrCrafter* crafter = building->IsA(ACrCrafter::StaticClass()) ? static_cast<ACrCrafter*>(building) : nullptr;
 
@@ -204,18 +200,16 @@ namespace Waila
 			for (int32_t i = 0; i < all.Num(); ++i)
 			{
 				auto* point = static_cast<ACrDronePathPoint*>(all[i]);
-				if (!point || !UKismetSystemLibrary::IsValid(point))
-					continue;
+				if (!point || !UKismetSystemLibrary::IsValid(point)) continue;
 
 				named.clear();
 				const Fields::StructArray sockets(Fields::SocketsData.In(point), Fields::SocketDataSize);
 				for (int32_t s = 0; s < sockets.Num(); ++s)
 				{
-					const uint8_t* socket = sockets.At(s);
-					const UStaticMeshSocket* mesh = Fields::ValueOr<UStaticMeshSocket*>(Fields::SocketRef, socket, nullptr);
-					const FTransform* transform = Fields::SocketTransform.In(socket);
-					if (mesh && transform)
-						named.push_back({ mesh->SocketName.ToString(), ToVec(transform->Translation) });
+					const uint8_t*           socket    = sockets.At(s);
+					const UStaticMeshSocket* mesh      = Fields::ValueOr<UStaticMeshSocket*>(Fields::SocketRef, socket, nullptr);
+					const FTransform*        transform = Fields::SocketTransform.In(socket);
+					if (mesh && transform) named.push_back({ mesh->SocketName.ToString(), ToVec(transform->Translation) });
 				}
 				scene.AddPathPoint(named);
 			}
@@ -226,12 +220,10 @@ namespace Waila
 		bool RailEnds(ACrDronePathPointConnection* rail, RailNetwork::Rail& out)
 		{
 			USplineComponent* spline = Fields::ValueOr<USplineComponent*>(Fields::Spline, rail, nullptr);
-			if (!spline || !UKismetSystemLibrary::IsValid(spline))
-				return false;
+			if (!spline || !UKismetSystemLibrary::IsValid(spline)) return false;
 
 			const int32_t points = spline->GetNumberOfSplinePoints();
-			if (points < 2)
-				return false;
+			if (points < 2) return false;
 
 			out.start = ToVec(spline->GetLocationAtSplinePoint(0, ESplineCoordinateSpace::World));
 			out.end   = ToVec(spline->GetLocationAtSplinePoint(points - 1, ESplineCoordinateSpace::World));
@@ -248,10 +240,9 @@ namespace Waila
 			std::vector<const AActor*> rails;
 			for (int32_t i = 0; i < all.Num(); ++i)
 			{
-				auto* rail = static_cast<ACrDronePathPointConnection*>(all[i]);
+				auto*             rail = static_cast<ACrDronePathPointConnection*>(all[i]);
 				RailNetwork::Rail ends;
-				if (!rail || !UKismetSystemLibrary::IsValid(rail) || !RailEnds(rail, ends))
-					continue;
+				if (!rail || !UKismetSystemLibrary::IsValid(rail) || !RailEnds(rail, ends)) continue;
 
 				scene.rails.push_back(ends);
 				rails.push_back(rail);
@@ -274,8 +265,7 @@ namespace Waila
 		std::string NameOf(ACrCrafter* crafter)
 		{
 			std::string name, desc;
-			if (Fields::ReadBuildingTexts(Fields::BuildingDataOf(crafter), name, desc) && !name.empty())
-				return name;
+			if (Fields::ReadBuildingTexts(Fields::BuildingDataOf(crafter), name, desc) && !name.empty()) return name;
 			return kUnknownBuilding;
 		}
 
@@ -289,13 +279,13 @@ namespace Waila
 
 		std::vector<Input> InputsOf(UAuItemRecipeData* recipe, float speed)
 		{
-			std::vector<Input> inputs;
+			std::vector<Input>        inputs;
 			const Fields::StructArray needed(Fields::NeededResources.In(recipe), Fields::RecipeOrderSize);
 			for (int32_t i = 0; i < needed.Num(); ++i)
 			{
-				const uint8_t* order = needed.At(i);
-				UAuItemDataBase* item = Fields::ItemDefaultsOf(Fields::OrderItemClass(order));
-				float rate = 0.0f;
+				const uint8_t*   order = needed.At(i);
+				UAuItemDataBase* item  = Fields::ItemDefaultsOf(Fields::OrderItemClass(order));
+				float            rate  = 0.0f;
 				if (item && CountRate(recipe, Fields::ValueOr<int32_t>(Fields::OrderCount, order), speed, rate))
 					inputs.push_back({ Fields::UniqueNameOf(item), rate });
 			}
@@ -304,12 +294,11 @@ namespace Waila
 
 		void Remember(Cache& out, UAuItemDataBase* item, const std::string& unique)
 		{
-			if (!item || out.items.count(unique))
-				return;
+			if (!item || out.items.count(unique)) return;
 			ItemInfo info;
 			info.item.ObjectIndex        = item->Index;
 			info.item.ObjectSerialNumber = 0;
-			info.displayName = Fields::DisplayNameOf(item);
+			info.displayName             = Fields::DisplayNameOf(item);
 			out.items.emplace(unique, std::move(info));
 		}
 
@@ -323,12 +312,11 @@ namespace Waila
 		{
 			for (size_t source : sources.crafters)
 			{
-				ACrCrafter* crafter = crafters[source];
-				UAuItemDataBase* item = nullptr;
-				float full = 0.0f;
-				const bool readable = CrafterFullRate(crafter, item, full);
-				if (!item)
-					continue;
+				ACrCrafter*      crafter  = crafters[source];
+				UAuItemDataBase* item     = nullptr;
+				float            full     = 0.0f;
+				const bool       readable = CrafterFullRate(crafter, item, full);
+				if (!item) continue;
 
 				const std::string unique = Fields::UniqueNameOf(item);
 				Remember(out, item, unique);
@@ -341,8 +329,7 @@ namespace Waila
 			{
 				ACrCrafter* crafter = crafters[consumer];
 				CrafterWork work;
-				if (!crafter || !CrafterWorkOf(crafter, work))
-					continue;
+				if (!crafter || !CrafterWorkOf(crafter, work)) continue;
 				for (const Input& in : InputsOf(work.recipe, work.speed))
 				{
 					RailNetwork::FlowPart taker{ BuildingKey(crafter), in.item, false, in.perMin };
@@ -359,9 +346,8 @@ namespace Waila
 		std::string BuildingNameOf(RailMass::Entity entity)
 		{
 			SDK::UCrBuildingData* data = nullptr;
-			std::string name, desc;
-			if (RailMass::ReadBuilding(entity, data) && Fields::ReadBuildingTexts(data, name, desc) && !name.empty())
-				return name;
+			std::string           name, desc;
+			if (RailMass::ReadBuilding(entity, data) && Fields::ReadBuildingTexts(data, name, desc) && !name.empty()) return name;
 			return kUnknownBuilding;
 		}
 
@@ -369,11 +355,9 @@ namespace Waila
 		// Depot v.2", or a count when the names differ.
 		std::string StorageLabel(const std::vector<std::string>& names)
 		{
-			if (names.empty())
-				return std::string();
+			if (names.empty()) return std::string();
 			const bool same = std::all_of(names.begin(), names.end(), [&](const std::string& n) { return n == names.front(); });
-			if (!same)
-				return std::to_string(names.size()) + " storages";
+			if (!same) return std::to_string(names.size()) + " storages";
 			return names.size() > 1 ? std::to_string(names.size()) + "x " + names.front() : names.front();
 		}
 
@@ -381,11 +365,11 @@ namespace Waila
 		// recipe takes at its crafting speed, and its open requests.
 		struct Taker
 		{
-			RailMass::Entity                  machine = 0;
-			std::vector<Input>                inputs;
-			std::vector<RailMass::RequestView> requests;
-			std::vector<RailNetwork::OpenRequest> asks;   // the requests that bring an item in
-			bool                              requestsRead = false;
+			RailMass::Entity                      machine = 0;
+			std::vector<Input>                    inputs;
+			std::vector<RailMass::RequestView>    requests;
+			std::vector<RailNetwork::OpenRequest> asks; // the requests that bring an item in
+			bool                                  requestsRead = false;
 		};
 
 		// The machines attached to the rail's network (FindAttached) and each
@@ -403,9 +387,8 @@ namespace Waila
 		bool CollectAttached(RailMass::Entity rail, const std::string& filterUnique, Cache& out)
 		{
 			RailMass::Entity start = 0, end = 0;
-			bool twoWay = false;
-			if (!RailMass::ReadEnds(rail, start, end, twoWay))
-				return false;
+			bool             twoWay = false;
+			if (!RailMass::ReadEnds(rail, start, end, twoWay)) return false;
 			std::vector<uint64_t> from{ start };
 			std::vector<uint64_t> to{ end };
 			if (twoWay)
@@ -414,25 +397,24 @@ namespace Waila
 				to.push_back(start);
 			}
 
-			const RailNetwork::Attached attached = RailNetwork::FindAttached(from, to,
-				[](uint64_t node, RailNetwork::NodeView& view) { return RailMass::ReadNode(node, view); },
-				kMaxRails, kMaxSources, rail);
+			const RailNetwork::Attached attached = RailNetwork::FindAttached(
+				from, to, [](uint64_t node, RailNetwork::NodeView& view) { return RailMass::ReadNode(node, view); }, kMaxRails, kMaxSources,
+				rail);
 			out.truncated = attached.truncated;
-			out.linked = !attached.upstream.empty() || !attached.downstream.empty()
-				|| !attached.upstreamStorage.empty() || !attached.downstreamStorage.empty();
+			out.linked    = !attached.upstream.empty() || !attached.downstream.empty() || !attached.upstreamStorage.empty() ||
+			                !attached.downstreamStorage.empty();
 
 			std::unordered_map<uint64_t, std::string> names;
-			auto nameOf = [&](uint64_t entity) -> const std::string&
+			auto                                      nameOf = [&](uint64_t entity) -> const std::string&
 			{
 				const auto [at, added] = names.try_emplace(entity);
-				if (added)
-					at->second = BuildingNameOf(entity);
+				if (added) at->second = BuildingNameOf(entity);
 				return at->second;
 			};
 			auto carriesItem = [&](const std::string& unique) { return filterUnique.empty() || unique == filterUnique; };
 
 			const std::unordered_set<uint64_t> upstreamStorage(attached.upstreamStorage.begin(), attached.upstreamStorage.end());
-			std::unordered_set<uint64_t> upstreamSet(attached.upstream.begin(), attached.upstream.end());
+			std::unordered_set<uint64_t>       upstreamSet(attached.upstream.begin(), attached.upstream.end());
 			upstreamSet.insert(upstreamStorage.begin(), upstreamStorage.end());
 
 			// The items on the rail: those a building makes or storage upstream holds.
@@ -440,28 +422,23 @@ namespace Waila
 			for (const RailMass::Entity machine : attached.upstream)
 			{
 				RailMass::CrafterState crafter;
-				if (!RailMass::ReadCrafter(machine, crafter) || !crafter.isCrafter || !crafter.recipe)
-					continue;
+				if (!RailMass::ReadCrafter(machine, crafter) || !crafter.isCrafter || !crafter.recipe) continue;
 				UAuItemDataBase* item = crafter.recipe->GetItemDataBase();
-				if (!item)
-					continue;
+				if (!item) continue;
 				const std::string unique = Fields::UniqueNameOf(item);
-				if (!carriesItem(unique))
-					continue;
+				if (!carriesItem(unique)) continue;
 
 				Remember(out, item, unique);
 				carried.insert(unique);
 				float full = -1.0f;
-				if (!RecipeRate(crafter.recipe, 0, crafter.speed, full))
-					full = -1.0f;
+				if (!RecipeRate(crafter.recipe, 0, crafter.speed, full)) full = -1.0f;
 				out.starvedFeeder = out.starvedFeeder || crafter.starved;
 				RailNetwork::FlowPart part{ machine, unique, true, full };
-				part.now  = full >= 0.0f ? (crafter.stalled ? 0.0f : full) : -1.0f;
-				part.starved = crafter.starved;
-				part.name = nameOf(machine);
+				part.now           = full >= 0.0f ? (crafter.stalled ? 0.0f : full) : -1.0f;
+				part.starved       = crafter.starved;
+				part.name          = nameOf(machine);
 				const auto through = attached.upstreamVia.find(machine);
-				if (through != attached.upstreamVia.end())
-					part.via = nameOf(through->second);
+				if (through != attached.upstreamVia.end()) part.via = nameOf(through->second);
 				out.parts.push_back(std::move(part));
 			}
 
@@ -470,21 +447,18 @@ namespace Waila
 			// and of the storage downstream the items the rail carries. Storage
 			// holding an item is listed at that end when no building is.
 			std::unordered_set<uint64_t> counted;
-			std::vector<uint64_t> readStorages;   // those whose stock was read, empty ones too
+			std::vector<uint64_t>        readStorages; // those whose stock was read, empty ones too
 			std::vector<StoredItemEntry> held;
-			auto count = [&](const std::vector<uint64_t>& storages, bool upstream)
+			auto                         count = [&](const std::vector<uint64_t>& storages, bool upstream)
 			{
 				for (const uint64_t storage : storages)
 				{
-					if (!counted.insert(storage).second || !RailMass::ReadStored(storage, held))
-						continue;
+					if (!counted.insert(storage).second || !RailMass::ReadStored(storage, held)) continue;
 					readStorages.push_back(storage);
 					for (const StoredItemEntry& entry : held)
 					{
-						if (entry.uniqueName.empty() || !carriesItem(entry.uniqueName))
-							continue;
-						if (!upstream && !carried.count(entry.uniqueName))
-							continue;
+						if (entry.uniqueName.empty() || !carriesItem(entry.uniqueName)) continue;
+						if (!upstream && !carried.count(entry.uniqueName)) continue;
 						Remember(out, entry.itemData, entry.uniqueName);
 						Cache::Stock& stock = out.stock[entry.uniqueName];
 						stock.count += entry.count;
@@ -495,8 +469,7 @@ namespace Waila
 						part.storage = true;
 						part.stock   = static_cast<float>(entry.count);
 						out.parts.push_back(std::move(part));
-						if (upstream)
-							carried.insert(entry.uniqueName);
+						if (upstream) carried.insert(entry.uniqueName);
 					}
 				}
 			};
@@ -514,7 +487,7 @@ namespace Waila
 				for (const RailMass::RequestView& request : taker.requests)
 					taker.asks.push_back({ Fields::UniqueNameOf(request.wanted), request.store });
 				if (!taker.inputs.empty() || std::any_of(taker.asks.begin(), taker.asks.end(),
-						[](const RailNetwork::OpenRequest& r) { return RailNetwork::BringsIn(r); }))
+				                                         [](const RailNetwork::OpenRequest& r) { return RailNetwork::BringsIn(r); }))
 					takers.push_back(std::move(taker));
 			}
 
@@ -533,23 +506,22 @@ namespace Waila
 			{
 				for (const Taker& taker : takers)
 					for (const RailMass::RequestView& request : taker.requests)
-						if (Fields::UniqueNameOf(request.wanted) == unique)
-							return request.wanted;
+						if (Fields::UniqueNameOf(request.wanted) == unique) return request.wanted;
 				return nullptr;
 			};
 			for (const RailMass::Entity machine : attached.upstream)
 			{
 				RailMass::CrafterState crafter;
-				RailNetwork::NodeView view;
-				if ((RailMass::ReadCrafter(machine, crafter) && crafter.isCrafter && crafter.recipe)
-					|| !RailMass::ReadNode(machine, view) || view.role != RailNetwork::Role::Producer)
+				RailNetwork::NodeView  view;
+				if ((RailMass::ReadCrafter(machine, crafter) && crafter.isCrafter && crafter.recipe) ||
+				    !RailMass::ReadNode(machine, view) || view.role != RailNetwork::Role::Producer)
 					continue;
 
 				std::vector<std::pair<std::string, UAuItemDataBase*>> brings;
-				auto bring = [&](const std::string& unique, UAuItemDataBase* item)
+				auto                                                  bring = [&](const std::string& unique, UAuItemDataBase* item)
 				{
-					if (unique.empty() || !carriesItem(unique)
-						|| std::any_of(brings.begin(), brings.end(), [&](const auto& b) { return b.first == unique; }))
+					if (unique.empty() || !carriesItem(unique) ||
+					    std::any_of(brings.begin(), brings.end(), [&](const auto& b) { return b.first == unique; }))
 						return;
 					brings.emplace_back(unique, item);
 				};
@@ -562,20 +534,18 @@ namespace Waila
 					for (const Taker& taker : takers)
 						for (const RailMass::RequestView& request : taker.requests)
 							for (const RailMass::Delivery& delivery : request.deliveries)
-								if (delivery.source == machine)
-									bring(Fields::UniqueNameOf(request.wanted), request.wanted);
+								if (delivery.source == machine) bring(Fields::UniqueNameOf(request.wanted), request.wanted);
 					if (RailMass::ReadStored(machine, held))
 						for (const StoredItemEntry& entry : held)
 							bring(entry.uniqueName, entry.itemData);
 					if (brings.empty() && (through != attached.upstreamVia.end() || noOtherSource))
 					{
-						const std::vector<uint64_t> feeds = through != attached.upstreamVia.end()
-							? std::vector<uint64_t>{ through->second } : attached.downstreamStorage;
+						const std::vector<uint64_t> feeds =
+							through != attached.upstreamVia.end() ? std::vector<uint64_t>{ through->second } : attached.downstreamStorage;
 						for (const uint64_t storage : feeds)
 							if (RailMass::ReadStored(storage, held))
 								for (const StoredItemEntry& entry : held)
-									if (entry.count > 0)
-										bring(entry.uniqueName, entry.itemData);
+									if (entry.count > 0) bring(entry.uniqueName, entry.itemData);
 					}
 				}
 
@@ -597,19 +567,16 @@ namespace Waila
 				for (const RailMass::RequestView& request : taker.requests)
 				{
 					const std::string unique = Fields::UniqueNameOf(request.wanted);
-					if (!carriesItem(unique) || carried.count(unique))
-						continue;
+					if (!carriesItem(unique) || carried.count(unique)) continue;
 					for (const RailMass::Delivery& delivery : request.deliveries)
 					{
-						if (!upstreamSet.count(delivery.source))
-							continue;
+						if (!upstreamSet.count(delivery.source)) continue;
 						Remember(out, request.wanted, unique);
 						carried.insert(unique);
 						RailNetwork::FlowPart part{ delivery.source, unique, true };
 						part.name    = nameOf(delivery.source);
 						part.storage = upstreamStorage.count(delivery.source) != 0;
-						if (!part.storage)
-							TakeRate(part, g_rates.Of(delivery.source, true, unique));
+						if (!part.storage) TakeRate(part, g_rates.Of(delivery.source, true, unique));
 						out.parts.push_back(std::move(part));
 						break;
 					}
@@ -619,38 +586,35 @@ namespace Waila
 			std::unordered_set<std::string> taken;
 			for (const Taker& taker : takers)
 			{
-				const std::string& name = nameOf(taker.machine);
-				auto requesting = [&](const std::string& item) { return RailNetwork::TakesItem(taker.asks, item); };
+				const std::string& name       = nameOf(taker.machine);
+				auto               requesting = [&](const std::string& item) { return RailNetwork::TakesItem(taker.asks, item); };
 				// An item only a request names has no recipe rate: a Cargo Sender
 				// takes it at its connections' rate, any other taker is counted and
 				// named but adds to no total.
 				auto add = [&](const std::string& item, float perMin)
 				{
 					RailNetwork::FlowPart part{ taker.machine, item, false, perMin };
-					float nowPerMin = perMin;
-					part.unrated = perMin < 0.0f;
+					float                 nowPerMin = perMin;
+					part.unrated                    = perMin < 0.0f;
 					if (part.unrated)
 					{
 						const PackageRates::Rate rate = g_rates.Of(taker.machine, false, item);
 						TakeRate(part, rate);
-						if (rate.known)
-							nowPerMin = rate.now;
+						if (rate.known) nowPerMin = rate.now;
 					}
-					part.now     = !taker.requestsRead ? -1.0f : requesting(item) ? nowPerMin : 0.0f;
-					part.name    = name;
+					part.now  = !taker.requestsRead ? -1.0f : requesting(item) ? nowPerMin : 0.0f;
+					part.name = name;
 					out.parts.push_back(std::move(part));
 					taken.insert(item);
 				};
 				std::unordered_set<std::string> added;
 				for (const Input& in : taker.inputs)
 				{
-					if (carried.count(in.item) && added.insert(in.item).second)
-						add(in.item, in.perMin);
+					if (carried.count(in.item) && added.insert(in.item).second) add(in.item, in.perMin);
 				}
 				for (const RailNetwork::OpenRequest& ask : taker.asks)
 				{
-					if (RailNetwork::BringsIn(ask) && carried.count(ask.item) && added.insert(ask.item).second)
-						add(ask.item, -1.0f);
+					if (RailNetwork::BringsIn(ask) && carried.count(ask.item) && added.insert(ask.item).second) add(ask.item, -1.0f);
 				}
 			}
 
@@ -660,17 +624,16 @@ namespace Waila
 			for (const RailMass::Entity machine : attached.downstream)
 			{
 				RailMass::CrafterState crafter;
-				RailNetwork::NodeView view;
-				if ((RailMass::ReadCrafter(machine, crafter) && crafter.isCrafter && crafter.recipe)
-					|| !RailMass::ReadNode(machine, view) || view.role != RailNetwork::Role::Consumer
-					|| std::any_of(out.parts.begin(), out.parts.end(),
-						[&](const RailNetwork::FlowPart& p) { return !p.source && p.building == machine; }))
+				RailNetwork::NodeView  view;
+				if ((RailMass::ReadCrafter(machine, crafter) && crafter.isCrafter && crafter.recipe) ||
+				    !RailMass::ReadNode(machine, view) || view.role != RailNetwork::Role::Consumer ||
+				    std::any_of(out.parts.begin(), out.parts.end(),
+				                [&](const RailNetwork::FlowPart& p) { return !p.source && p.building == machine; }))
 					continue;
 				const std::vector<std::string> sends = g_rates.ItemsOf(machine, false);
 				for (const std::string& item : carried)
 				{
-					if (!sends.empty() && std::find(sends.begin(), sends.end(), item) == sends.end())
-						continue;
+					if (!sends.empty() && std::find(sends.begin(), sends.end(), item) == sends.end()) continue;
 					RailNetwork::FlowPart part{ machine, item, false };
 					part.name = nameOf(machine);
 					TakeRate(part, g_rates.Of(machine, false, item));
@@ -699,23 +662,22 @@ namespace Waila
 				std::vector<RailMass::RequestView> requests;
 				for (const RailMass::Entity machine : attached.upstream)
 				{
-					if (!RailMass::ReadRequests(machine, requests))
-						continue;
+					if (!RailMass::ReadRequests(machine, requests)) continue;
 					for (const RailMass::RequestView& request : requests)
 					{
 						const std::string unique = Fields::UniqueNameOf(request.wanted);
-						if (!request.store || !carried.count(unique) || taken.count(unique))
-							continue;
+						if (!request.store || !carried.count(unique) || taken.count(unique)) continue;
 						for (const RailMass::Delivery& delivery : request.deliveries)
 						{
-							if (!delivery.destination)
-								continue;
+							if (!delivery.destination) continue;
 							auto kind = isStorage.find(delivery.destination);
 							if (kind == isStorage.end())
 							{
 								RailNetwork::NodeView view;
-								kind = isStorage.emplace(delivery.destination,
-									RailMass::ReadNode(delivery.destination, view) && view.kind == RailNetwork::NodeKind::Storage).first;
+								kind = isStorage
+								           .emplace(delivery.destination, RailMass::ReadNode(delivery.destination, view) &&
+								                                              view.kind == RailNetwork::NodeKind::Storage)
+								           .first;
 							}
 							RailNetwork::FlowPart part{ delivery.destination, unique, false };
 							part.name    = nameOf(delivery.destination);
@@ -748,16 +710,14 @@ namespace Waila
 
 	bool RailDetector::IsRail(AActor* actor)
 	{
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ACrDronePathPointConnection::StaticClass());
 	}
 
 	bool RailDetector::GetRailInfo(AActor* actor, RailInfo& outInfo)
 	{
-		if (!IsRail(actor))
-			return false;
+		if (!IsRail(actor)) return false;
 
 		ACrDronePathPointConnection* rail = static_cast<ACrDronePathPointConnection*>(actor);
 
@@ -771,7 +731,7 @@ namespace Waila
 
 		// A null filter means the rail carries anything (INFERRED).
 		const UAuItemDataBase* filter = rail->GetFilter();
-		std::string filterUnique;
+		std::string            filterUnique;
 		if (filter && UKismetSystemLibrary::IsValid(filter))
 		{
 			outInfo.filterName = Fields::DisplayNameOf(filter);
@@ -781,18 +741,16 @@ namespace Waila
 		// Rails are only compared by address here, never dereferenced. With actor
 		// pooling an address can come back as a different rail, which shows the old
 		// rail's numbers for at most one refresh.
-		const auto now = std::chrono::steady_clock::now();
+		const auto now      = std::chrono::steady_clock::now();
 		const bool fromMass = Features::ShowRailSources() && Features::ShowCrafters();
 
 		// A host switching a feature off must not wait out the refresh: a card
 		// built under other switches is thrown away.
-		const uint32_t switches = RailMass::Switches()
-			| (Features::ShowCrafters()   ? 1u << 16 : 0u)
-			| (Features::ShowDroneRails() ? 1u << 17 : 0u)
-			| (fromMass                    ? 1u << 18 : 0u);
+		const uint32_t switches = RailMass::Switches() | (Features::ShowCrafters() ? 1u << 16 : 0u) |
+		                          (Features::ShowDroneRails() ? 1u << 17 : 0u) | (fromMass ? 1u << 18 : 0u);
 		if (g_cache.rail != actor || g_cache.switches != switches || now - g_cache.stamp >= kRefresh)
 		{
-			g_cache = Cache{};
+			g_cache          = Cache{};
 			g_cache.rail     = actor;
 			g_cache.stamp    = now;
 			g_cache.switches = switches;
@@ -800,33 +758,31 @@ namespace Waila
 			if (fromMass)
 			{
 				const RailMass::Entity entity = RailMass::EntityOf(actor);
-				g_cache.found = entity && CollectAttached(entity, filterUnique, g_cache);
-				if (g_cache.found && Features::ShowRailCapacity())
-					RailMass::ReadCapacity(entity, g_cache.capacity);
+				g_cache.found                 = entity && CollectAttached(entity, filterUnique, g_cache);
+				if (g_cache.found && Features::ShowRailCapacity()) RailMass::ReadCapacity(entity, g_cache.capacity);
 			}
 
 			if (!fromMass && Features::ShowDroneRails())
 			{
-				UWorld* world = PluginSdkRuntime::GetWorld();
-				RailNetwork::Scene scene;
+				UWorld*                          world = PluginSdkRuntime::GetWorld();
+				RailNetwork::Scene               scene;
 				const std::vector<const AActor*> rails    = world ? GatherRails(world, scene) : std::vector<const AActor*>{};
 				const std::vector<ACrCrafter*>   crafters = world ? GatherBuildings(world, scene) : std::vector<ACrCrafter*>{};
-				if (world)
-					GatherPathPoints(world, scene);
+				if (world) GatherPathPoints(world, scene);
 
 				const auto self = std::find(rails.begin(), rails.end(), actor);
 				if (self != rails.end())
 				{
-					const RailNetwork::Graph   graph(scene);
-					const RailNetwork::Sources sources = graph.Find(
-						static_cast<size_t>(self - rails.begin()), kMaxRails, kMaxSources);
+					const RailNetwork::Graph     graph(scene);
+					const RailNetwork::Sources   sources   = graph.Find(static_cast<size_t>(self - rails.begin()), kMaxRails, kMaxSources);
 					const RailNetwork::Consumers consumers = graph.FindConsumers(sources, kMaxRails, kMaxSources);
-					g_cache.truncated = sources.truncated || consumers.truncated;
+					g_cache.truncated                      = sources.truncated || consumers.truncated;
 					CollectNetwork(crafters, sources, consumers, g_cache);
 				}
 				if (!filterUnique.empty())
 					g_cache.parts.erase(std::remove_if(g_cache.parts.begin(), g_cache.parts.end(),
-						[&](const RailNetwork::FlowPart& p) { return p.item != filterUnique; }), g_cache.parts.end());
+					                                   [&](const RailNetwork::FlowPart& p) { return p.item != filterUnique; }),
+					                    g_cache.parts.end());
 			}
 			g_cache.flows = RailNetwork::SumFlows(g_cache.parts, g_cache.capacity);
 		}
@@ -836,25 +792,24 @@ namespace Waila
 		std::unordered_set<std::string> onRail;
 		for (const RailNetwork::ItemFlow& flow : g_cache.flows)
 			onRail.insert(flow.item);
-		const std::vector<RailNetwork::EndRow> ends = fromMass ? RailNetwork::GroupEnds(g_cache.parts, onRail)
-		                                                       : std::vector<RailNetwork::EndRow>{};
+		const std::vector<RailNetwork::EndRow> ends =
+			fromMass ? RailNetwork::GroupEnds(g_cache.parts, onRail) : std::vector<RailNetwork::EndRow>{};
 		bool judged = false, feedShort = false;
 		for (const RailNetwork::ItemFlow& flow : g_cache.flows)
 		{
 			judged    = judged || flow.judged;
 			feedShort = feedShort || flow.short_;
 			RailRateEntry entry;
-			entry.perMinMax = flow.max;
-			entry.perMinMin = flow.min;
-			entry.perMinNow = flow.now;
+			entry.perMinMax   = flow.max;
+			entry.perMinMin   = flow.min;
+			entry.perMinNow   = flow.now;
 			entry.plusUnknown = flow.plusUnknown;
 			DescribeItem(flow.item, entry.displayName, entry.itemData);
 
 			std::vector<RailNetwork::EndRow> fromRows, toRows;
 			for (const RailNetwork::EndRow& end : ends)
 			{
-				if (end.item != flow.item)
-					continue;
+				if (end.item != flow.item) continue;
 				(end.source ? fromRows : toRows).push_back(end);
 				(end.source ? outInfo.fromCount : outInfo.destCount) += end.count;
 			}
@@ -862,8 +817,7 @@ namespace Waila
 			entry.from = RailNetwork::EndsLine(fromRows, 3, &fromSpans);
 			entry.to   = RailNetwork::EndsLine(toRows, 3, &toSpans);
 			for (const RailNetwork::EndSpan& span : fromSpans)
-				if (span.starved)
-					entry.fromStarved.push_back({ span.begin, span.end });
+				if (span.starved) entry.fromStarved.push_back({ span.begin, span.end });
 			if (flow.short_)
 			{
 				entry.perMinShort = flow.shortBy;
@@ -884,13 +838,14 @@ namespace Waila
 		outInfo.fromMass  = fromMass;
 		outInfo.capacity  = g_cache.capacity;
 		outInfo.feed      = g_cache.starvedFeeder ? RailInfo::Feed::Starved
-		                  : feedShort             ? RailInfo::Feed::Short
-		                  : judged                ? RailInfo::Feed::Fed : RailInfo::Feed::Unjudged;
+		                    : feedShort           ? RailInfo::Feed::Short
+		                    : judged              ? RailInfo::Feed::Fed
+		                                          : RailInfo::Feed::Unjudged;
 
 		if (outInfo.rates.empty() && fromMass)
-			outInfo.note = !g_cache.found ? "Rail data not available"
-			             : !g_cache.linked ? "Nothing connected"
-			             : "Nothing upstream makes or stores items for this rail";
+			outInfo.note = !g_cache.found    ? "Rail data not available"
+			               : !g_cache.linked ? "Nothing connected"
+			                                 : "Nothing upstream makes or stores items for this rail";
 
 		return true;
 	}
@@ -906,15 +861,13 @@ namespace Waila
 		}
 
 		g_sampleClock += deltaSeconds;
-		if (g_sampleClock < kSampleSeconds)
-			return;
+		if (g_sampleClock < kSampleSeconds) return;
 		g_sampleClock = 0.0f;
 
 		std::vector<PackageRates::Link> links;
-		float  interval  = 0.0f;
-		double serverNow = 0.0;
-		if (RailMass::ReadPackageLinks(links, interval, serverNow))
-			g_rates.Observe(links, serverNow, interval);
+		float                           interval  = 0.0f;
+		double                          serverNow = 0.0;
+		if (RailMass::ReadPackageLinks(links, interval, serverNow)) g_rates.Observe(links, serverNow, interval);
 	}
 
 	void RailDetector::Reset()

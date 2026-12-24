@@ -45,15 +45,13 @@ namespace Waila::UI
 
 		void ApplyDescription(CardModel& out, const std::string& desc)
 		{
-			if (desc.empty() || desc == "N/A" || !g_showDescriptions)
-				return;
+			if (desc.empty() || desc == "N/A" || !g_showDescriptions) return;
 
 			out.description = desc;
 		}
 
 		// Shared header for every card: name, icon, and the description line.
-		void BeginCard(CardModel& out, Accent accent, const std::string& name,
-		               const std::string& desc, SDK::UCrBuildingData* buildingData)
+		void BeginCard(CardModel& out, Accent accent, const std::string& name, const std::string& desc, SDK::UCrBuildingData* buildingData)
 		{
 			out.Clear();
 			out.valid        = true;
@@ -68,9 +66,12 @@ namespace Waila::UI
 		std::string NumCompact(int32_t v)
 		{
 			char buf[24];
-			if (v >= 99950)      snprintf(buf, sizeof(buf), "%dk", (v + 500) / 1000);
-			else if (v >= 1000)  snprintf(buf, sizeof(buf), "%.1fk", v / 1000.0f);
-			else                 snprintf(buf, sizeof(buf), "%d", v);
+			if (v >= 99950)
+				snprintf(buf, sizeof(buf), "%dk", (v + 500) / 1000);
+			else if (v >= 1000)
+				snprintf(buf, sizeof(buf), "%.1fk", v / 1000.0f);
+			else
+				snprintf(buf, sizeof(buf), "%d", v);
 			return buf;
 		}
 
@@ -98,9 +99,7 @@ namespace Waila::UI
 
 		const bool idle = info.currentRecipe == "(idle)" || info.recipeInputs.empty();
 
-		const std::string recipeName = info.currentRecipeDisplayName.empty()
-			? info.currentRecipe
-			: info.currentRecipeDisplayName;
+		const std::string recipeName = info.currentRecipeDisplayName.empty() ? info.currentRecipe : info.currentRecipeDisplayName;
 
 		out.progress      = info.craftingProgress;
 		out.progressValid = !idle;
@@ -188,14 +187,12 @@ namespace Waila::UI
 		if (info.recipeOutput.IsValid())
 		{
 			out.hasOutput = true;
-			if (info.recipeOutput.itemData)
-				out.outputItemKey = Fields::UniqueNameOf(info.recipeOutput.itemData);
+			if (info.recipeOutput.itemData) out.outputItemKey = Fields::UniqueNameOf(info.recipeOutput.itemData);
 			// The item's own icon, as on the storage card. The recipe's own icon is
 			// not used: some recipes carry another item's icon (the Sulphuric Acid
 			// recipe carries the Battery's) and the alternate ones carry arrows.
-			out.output.icon = info.recipeOutput.itemData
-				? Icons::ForItem(info.recipeOutput.itemData)
-				: Icons::ForItemClass(info.recipeOutput.itemClass);
+			out.output.icon =
+				info.recipeOutput.itemData ? Icons::ForItem(info.recipeOutput.itemData) : Icons::ForItemClass(info.recipeOutput.itemClass);
 
 			// Always badged, even at 1 — a bare product tile in a row of counted
 			// ingredients reads as an icon whose number failed to load.
@@ -227,8 +224,8 @@ namespace Waila::UI
 				// pulsing green dot beside a ticking timer already says the machine
 				// is running, and the word was costing a footer row to repeat it.
 				// The stalled states keep their word; they have no countdown anyway.
-				char next[40];
-				char remain[24];
+				char        next[40];
+				char        remain[24];
 				const float remaining = info.recipeBuildTime * (1.0f - info.craftingProgress);
 				Draw::FormatSeconds(remain, sizeof(remain), remaining < 0.0f ? 0.0f : remaining);
 				snprintf(next, sizeof(next), "next in %s", remain);
@@ -245,15 +242,13 @@ namespace Waila::UI
 
 	namespace
 	{
-		void FillContainer(CardModel& out, int32_t maxCapacity, int32_t usedSlots,
-		                   const std::vector<Waila::StoredItemEntry>& items)
+		void FillContainer(CardModel& out, int32_t maxCapacity, int32_t usedSlots, const std::vector<Waila::StoredItemEntry>& items)
 		{
 			for (size_t i = 0; i < items.size() && i < kMaxStockSlots; ++i)
 				out.stock.push_back(StockSlot(Icons::ForItem(items[i].itemData), items[i].count));
 
 			// Say how many kinds got cut rather than silently showing a partial list.
-			if (items.size() > kMaxStockSlots)
-				out.stockMore = static_cast<int32_t>(items.size() - kMaxStockSlots);
+			if (items.size() > kMaxStockSlots) out.stockMore = static_cast<int32_t>(items.size() - kMaxStockSlots);
 
 			// Each stack carries its own count on its icon, so a total would only be
 			// those numbers added up in front of the player.
@@ -321,14 +316,11 @@ namespace Waila::UI
 
 		std::string PerMin(float v, bool plusUnknown = false)
 		{
-			if (v < 0.0f)
-				return "?";
-			if (plusUnknown)
-				return PerMin(v) + "+?";
+			if (v < 0.0f) return "?";
+			if (plusUnknown) return PerMin(v) + "+?";
 
 			// FormatNumber would round a slow trickle down to "0".
-			if (v > 0.0f && v < 0.05f)
-				return "<0.1";
+			if (v > 0.0f && v < 0.05f) return "<0.1";
 
 			char buf[24];
 			Draw::FormatNumber(buf, sizeof(buf), v);
@@ -361,11 +353,9 @@ namespace Waila::UI
 			ItemLines lines;
 			lines.head.icon = Icons::ForItem(r.itemData);
 			lines.head.name = r.displayName;
-			using Lead = RateRow::Lead;
-			if (!r.from.empty())
-				lines.details.push_back({ 0, "From " + r.from, true, Lead::Bullet, Spans(r.fromStarved, 5, Health::Bad) });
-			if (!r.to.empty())
-				lines.details.push_back({ 0, "To " + r.to, true, Lead::Bullet, Spans(r.toShort, 3, Health::Warn) });
+			using Lead      = RateRow::Lead;
+			if (!r.from.empty()) lines.details.push_back({ 0, "From " + r.from, true, Lead::Bullet, Spans(r.fromStarved, 5, Health::Bad) });
+			if (!r.to.empty()) lines.details.push_back({ 0, "To " + r.to, true, Lead::Bullet, Spans(r.toShort, 3, Health::Warn) });
 			if (r.perMinShort > 0.0f)
 			{
 				// Amber like the card's dot, the whole line.
@@ -380,8 +370,8 @@ namespace Waila::UI
 			// The totals line is indented like the others with nothing in front.
 			lines.totals.lead = Lead::None;
 			// "\xC2\xB7" is a middle dot.
-			lines.totals.name = "min " + PerMin(r.perMinMin) + " \xC2\xB7 max " + PerMin(r.perMinMax, r.plusUnknown)
-				+ " \xC2\xB7 current " + PerMin(r.perMinNow, r.plusUnknown) + " /min";
+			lines.totals.name = "min " + PerMin(r.perMinMin) + " \xC2\xB7 max " + PerMin(r.perMinMax, r.plusUnknown) +
+			                    " \xC2\xB7 current " + PerMin(r.perMinNow, r.plusUnknown) + " /min";
 			return lines;
 		}
 	}
@@ -403,7 +393,7 @@ namespace Waila::UI
 		// its name and totals and the From, To and stock lines fill the room
 		// left, first item first.
 		std::vector<ItemLines> items;
-		size_t total = 0;
+		size_t                 total = 0;
 		for (const Waila::RailRateEntry& r : info.rates)
 		{
 			items.push_back(LinesOf(r));
@@ -413,8 +403,7 @@ namespace Waila::UI
 		size_t shown = 0;
 		for (ItemLines& lines : items)
 		{
-			if (shown + 2 > kMaxRateRows)
-				break;
+			if (shown + 2 > kMaxRateRows) break;
 			out.rates.push_back(std::move(lines.head));
 			for (size_t i = 0; i < lines.details.size() && room > 0; ++i, --room, ++shown)
 				out.rates.push_back(std::move(lines.details[i]));
@@ -423,22 +412,21 @@ namespace Waila::UI
 		}
 		const size_t more = total - shown;
 
-		if (out.rates.empty())
-			out.ratesNote = info.fromMass && !info.note.empty() ? info.note : "No sources found";
+		if (out.rates.empty()) out.ratesNote = info.fromMass && !info.note.empty() ? info.note : "No sources found";
 
 		char buf[48];
 		if (info.fromCount + info.destCount > 0)
 		{
 			snprintf(buf, sizeof(buf), "From %d to %d%s", info.fromCount, info.destCount, info.truncated ? "+" : "");
 			out.statusText = buf;
-			out.status = info.feed == Waila::RailInfo::Feed::Starved ? Health::Bad
-			           : info.feed == Waila::RailInfo::Feed::Short   ? Health::Warn
-			           : info.feed == Waila::RailInfo::Feed::Fed     ? Health::Good : Health::Idle;
+			out.status     = info.feed == Waila::RailInfo::Feed::Starved ? Health::Bad
+			                 : info.feed == Waila::RailInfo::Feed::Short ? Health::Warn
+			                 : info.feed == Waila::RailInfo::Feed::Fed   ? Health::Good
+			                                                             : Health::Idle;
 		}
 		else if (info.sourceCount > 0)
 		{
-			snprintf(buf, sizeof(buf), "%d source%s%s", info.sourceCount,
-				info.sourceCount == 1 ? "" : "s", info.truncated ? "+" : "");
+			snprintf(buf, sizeof(buf), "%d source%s%s", info.sourceCount, info.sourceCount == 1 ? "" : "s", info.truncated ? "+" : "");
 			out.statusText = buf;
 		}
 
@@ -459,18 +447,18 @@ namespace Waila::UI
 
 		switch (info.gridConnectionStatus)
 		{
-		case 1:
-			out.status     = Health::Good;
-			out.statusText = "On grid";
-			break;
-		case 2:
-			out.status     = Health::Warn;
-			out.statusText = "Switched off";
-			break;
-		default:
-			out.status     = Health::Bad;
-			out.statusText = "Off grid";
-			break;
+			case 1:
+				out.status     = Health::Good;
+				out.statusText = "On grid";
+				break;
+			case 2:
+				out.status     = Health::Warn;
+				out.statusText = "Switched off";
+				break;
+			default:
+				out.status     = Health::Bad;
+				out.statusText = "Off grid";
+				break;
 		}
 
 		// The ring reads as grid load: how much of what is being generated is
@@ -483,10 +471,10 @@ namespace Waila::UI
 
 		const bool overdrawn = info.gridRemovePower > info.gridAddPower;
 
-		out.stats.push_back({ Watts(info.buildingPower),   "output",   Health::Idle });
-		out.stats.push_back({ Watts(info.gridAddPower),    "grid gen", Health::Idle });
+		out.stats.push_back({ Watts(info.buildingPower), "output", Health::Idle });
+		out.stats.push_back({ Watts(info.gridAddPower), "grid gen", Health::Idle });
 		out.stats.push_back({ Watts(info.gridRemovePower), "grid use", overdrawn ? Health::Bad : Health::Idle });
-		out.stats.push_back({ Watts(info.gridTotalPower),  "grid cap", Health::Idle });
+		out.stats.push_back({ Watts(info.gridTotalPower), "grid cap", Health::Idle });
 
 		if (overdrawn)
 		{
@@ -508,11 +496,23 @@ namespace Waila::UI
 
 			switch (state)
 			{
-			case 0: stateStr = "Idle";      tone = Health::Idle; break;
-			case 1: stateStr = "Working";   tone = Health::Good; break;
-			case 2: stateStr = "No fuel";   tone = Health::Bad;  break;
-			case 3: stateStr = "Too hot";   tone = Health::Bad;  break;
-			default: break;
+				case 0:
+					stateStr = "Idle";
+					tone     = Health::Idle;
+					break;
+				case 1:
+					stateStr = "Working";
+					tone     = Health::Good;
+					break;
+				case 2:
+					stateStr = "No fuel";
+					tone     = Health::Bad;
+					break;
+				case 3:
+					stateStr = "Too hot";
+					tone     = Health::Bad;
+					break;
+				default: break;
 			}
 
 			out.status     = tone;
@@ -526,8 +526,8 @@ namespace Waila::UI
 
 			char sockets[32];
 			snprintf(sockets, sizeof(sockets), "%d/%d", connected, total);
-			out.stats.push_back({ sockets,  "sockets", connected == 0 ? Health::Warn : Health::Idle });
-			out.stats.push_back({ stateStr, "state",   tone });
+			out.stats.push_back({ sockets, "sockets", connected == 0 ? Health::Warn : Health::Idle });
+			out.stats.push_back({ stateStr, "state", tone });
 		}
 	}
 
@@ -556,8 +556,8 @@ namespace Waila::UI
 		out.statusText = info.canSend ? "Loading" : "Sending";
 
 		const float progress = info.sendProgress < 0.0f ? 0.0f : info.sendProgress;
-		out.progress      = progress;
-		out.progressValid = info.sendProgress >= 0.0f;
+		out.progress         = progress;
+		out.progressValid    = info.sendProgress >= 0.0f;
 
 		out.hasFlow = true;
 
@@ -574,8 +574,7 @@ namespace Waila::UI
 		out.rateUnit  = "%";
 		out.rateSub   = info.sendProgress >= 0.0f ? "loaded" : "idle";
 
-		if (!info.sendingItemName.empty())
-			out.outputName = info.sendingItemName;
+		if (!info.sendingItemName.empty()) out.outputName = info.sendingItemName;
 
 		if (info.sendingTime > 0.0f)
 		{

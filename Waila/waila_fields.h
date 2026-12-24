@@ -34,24 +34,24 @@
 namespace Waila::Fields
 {
 	// Buildings
-	inline auto PlacementData    = WAILA_FIELD(ACrBuildingActorBase, PlacementData);
-	inline auto ItemStorage      = WAILA_FIELD(ACrBuildingActorBase, ItemStorage);
-	inline auto InItemStorage    = WAILA_FIELD(ACrBuildingActorBase, InItemStorage);
-	inline auto BuildingName     = WAILA_FIELD(UCrBuildingData, BuildingName);
-	inline auto BuildingDesc     = WAILA_FIELD(UCrBuildingData, BuildingDescription);
-	inline auto BuildingIcon     = WAILA_FIELD(UCrBuildingData, Icon);
+	inline auto PlacementData = WAILA_FIELD(ACrBuildingActorBase, PlacementData);
+	inline auto ItemStorage   = WAILA_FIELD(ACrBuildingActorBase, ItemStorage);
+	inline auto InItemStorage = WAILA_FIELD(ACrBuildingActorBase, InItemStorage);
+	inline auto BuildingName  = WAILA_FIELD(UCrBuildingData, BuildingName);
+	inline auto BuildingDesc  = WAILA_FIELD(UCrBuildingData, BuildingDescription);
+	inline auto BuildingIcon  = WAILA_FIELD(UCrBuildingData, Icon);
 
 	// Items
-	inline auto ItemName         = WAILA_FIELD(UAuItemDataBase, ItemName);
-	inline auto UniqueItemName   = WAILA_FIELD(UAuItemDataBase, UniqueItemName);
-	inline auto GridColumns      = WAILA_FIELD(UCrBuildingItemStorageComponent, GridColumns);
-	inline auto GridRows         = WAILA_FIELD(UCrBuildingItemStorageComponent, GridRows);
-	inline auto ItemIcon         = WAILA_FIELD(UAuItemDataBase, ItemIcon);
-	inline auto StorageItems     = WAILA_FIELD(FCrItemsStorageContainer, Items);
-	inline auto SlotDisabled     = WAILA_FIELD(FCrStorageItem, bIsDisabled);
-	inline auto SlotItem         = WAILA_FIELD(FCrStorageItem, Item);
-	inline auto SimpleItemCount  = WAILA_FIELD(FAuSimpleItem, Count);
-	inline auto SimpleItemData   = WAILA_FIELD(FAuSimpleItem, ItemDataBase);
+	inline auto ItemName        = WAILA_FIELD(UAuItemDataBase, ItemName);
+	inline auto UniqueItemName  = WAILA_FIELD(UAuItemDataBase, UniqueItemName);
+	inline auto GridColumns     = WAILA_FIELD(UCrBuildingItemStorageComponent, GridColumns);
+	inline auto GridRows        = WAILA_FIELD(UCrBuildingItemStorageComponent, GridRows);
+	inline auto ItemIcon        = WAILA_FIELD(UAuItemDataBase, ItemIcon);
+	inline auto StorageItems    = WAILA_FIELD(FCrItemsStorageContainer, Items);
+	inline auto SlotDisabled    = WAILA_FIELD(FCrStorageItem, bIsDisabled);
+	inline auto SlotItem        = WAILA_FIELD(FCrStorageItem, Item);
+	inline auto SimpleItemCount = WAILA_FIELD(FAuSimpleItem, Count);
+	inline auto SimpleItemData  = WAILA_FIELD(FAuSimpleItem, ItemDataBase);
 
 	// Crafters
 	inline auto CraftComponent   = WAILA_FIELD(ACrCrafter, CraftComponent);
@@ -72,20 +72,20 @@ namespace Waila::Fields
 	inline auto FragSpeed        = WAILA_FIELD(FCrCraftingFragment, CraftingSpeed);
 
 	// Drone rails
-	inline auto SocketsData      = WAILA_FIELD(ACrDronePathPoint, SocketsData);
-	inline auto Spline           = WAILA_FIELD(ACrBuildingSplineActorBase, Spline);
-	inline auto SocketRef        = WAILA_FIELD(FBuildingSocketData, Socket);
-	inline auto SocketTransform  = WAILA_FIELD(FBuildingSocketData, WorldTransform);
+	inline auto SocketsData     = WAILA_FIELD(ACrDronePathPoint, SocketsData);
+	inline auto Spline          = WAILA_FIELD(ACrBuildingSplineActorBase, Spline);
+	inline auto SocketRef       = WAILA_FIELD(FBuildingSocketData, Socket);
+	inline auto SocketTransform = WAILA_FIELD(FBuildingSocketData, WorldTransform);
 
 	// Package transport. SendingTime has no member in the Game-SDK, so it is a
 	// native field: the loader's row for the running build, or the offset below
 	// on the one build it was verified on (127004, which has the same row in the
 	// loader's map), and none elsewhere. That build is not the one the SDK
 	// headers declare, so Resolve passes it on its own.
-	inline constexpr uint32_t kSendingTimeBuiltCL = 127004;
-	inline auto PackageTransportReplicator = WAILA_FIELD(ACrGameStateBase, PackageTransportReplicator);
-	inline auto SendingTime = PluginField<float>{ { "ACrPackageTransportReplicator::SendingTime",
-		"ACrPackageTransportReplicator", "SendingTime", PLUGIN_FIELD_NATIVE, sizeof(float), 0x2C0 } };
+	inline constexpr uint32_t kSendingTimeBuiltCL        = 127004;
+	inline auto               PackageTransportReplicator = WAILA_FIELD(ACrGameStateBase, PackageTransportReplicator);
+	inline auto SendingTime = PluginField<float>{ { "ACrPackageTransportReplicator::SendingTime", "ACrPackageTransportReplicator",
+	                                                "SendingTime", PLUGIN_FIELD_NATIVE, sizeof(float), 0x2C0 } };
 	inline auto SenderReceiversContainer = WAILA_FIELD(ACrPackageTransportReplicator, SenderReceiversContainer);
 	inline auto AllSenderReceiversData   = WAILA_FIELD(FCrSenderReceiversContainer, AllSenderReceiversData);
 	inline auto ConnectionsContainer     = WAILA_FIELD(ACrPackageTransportReplicator, ConnectionsContainer);
@@ -97,20 +97,20 @@ namespace Waila::Fields
 	// The send start time is a float on one game build and a double on another, so it
 	// is asked for at any size and read by the size the loader reports (see
 	// StartSendTimeOf).
-	inline auto ConnectionStartSendTime  = SR_FIELD_ANY_SIZE(FCrPackageTransportConnectionData, StartSendServerTime, 0);
-	inline auto HelperNetID              = WAILA_FIELD(FCrMassEntityReplicationHelper, NetID);
-	inline auto HelperEntity             = WAILA_FIELD(FCrMassEntityReplicationHelper, Entity);
-	inline auto PlacementSockets         = WAILA_FIELD(UAuActorPlacementSocketsComponent, Sockets);
-	inline auto SocketUseCount           = WAILA_FIELD(FAuActorPlacementSingleSocketData, UseCount);
-	inline auto SenderIsSender           = WAILA_FIELD(FCrSenderReceiverData, bIsSender);
-	inline auto SenderLocation           = WAILA_FIELD(FCrSenderReceiverData, Location);
-	inline auto SenderItemType           = WAILA_FIELD(FCrSenderReceiverData, ItemType);
-	inline auto SenderEntity             = WAILA_FIELD(FCrSenderReceiverData, Entity);
+	inline auto ConnectionStartSendTime = SR_FIELD_ANY_SIZE(FCrPackageTransportConnectionData, StartSendServerTime, 0);
+	inline auto HelperNetID             = WAILA_FIELD(FCrMassEntityReplicationHelper, NetID);
+	inline auto HelperEntity            = WAILA_FIELD(FCrMassEntityReplicationHelper, Entity);
+	inline auto PlacementSockets        = WAILA_FIELD(UAuActorPlacementSocketsComponent, Sockets);
+	inline auto SocketUseCount          = WAILA_FIELD(FAuActorPlacementSingleSocketData, UseCount);
+	inline auto SenderIsSender          = WAILA_FIELD(FCrSenderReceiverData, bIsSender);
+	inline auto SenderLocation          = WAILA_FIELD(FCrSenderReceiverData, Location);
+	inline auto SenderItemType          = WAILA_FIELD(FCrSenderReceiverData, ItemType);
+	inline auto SenderEntity            = WAILA_FIELD(FCrSenderReceiverData, Entity);
 
 	// Blueprint (_C) members have no compiled offset: found by name on first use.
 	inline PluginLazyField<SDK::UAuActorPlacementSocketsComponent*> ActiveCoolerSockets{ "AuActorPlacementSockets" };
 	inline PluginLazyField<SDK::UAuActorPlacementSocketsComponent*> PassiveCoolerSockets{ "AuActorPlacementSockets" };
-	inline PluginLazyField<bool> SenderCanSend{ "CanSend" };
+	inline PluginLazyField<bool>                                    SenderCanSend{ "CanSend" };
 
 	// The size of each struct WAILA steps through as an array's element, as the
 	// loader reports it for the running build. The row is filled in by Resolve;
@@ -120,22 +120,21 @@ namespace Waila::Fields
 		return PluginFieldSpec{ name, name, nullptr, PLUGIN_FIELD_FLAG_NONE, 0, -1 };
 	}
 
-	inline auto StorageItemSize        = StructSize("FCrStorageItem");
-	inline auto CraftItemSize          = StructSize("FAuCraftItem");
-	inline auto RecipeOrderSize        = StructSize("FAuItemRecipeOrder");
-	inline auto SocketDataSize         = StructSize("FBuildingSocketData");
-	inline auto PlacementSocketSize    = StructSize("FAuActorPlacementSingleSocketData");
-	inline auto SenderReceiverSize     = StructSize("FCrSenderReceiverData");
-	inline auto ConnectionDataSize     = StructSize("FCrPackageTransportConnectionData");
-	inline auto HelperSize             = StructSize("FCrMassEntityReplicationHelper");
+	inline auto StorageItemSize     = StructSize("FCrStorageItem");
+	inline auto CraftItemSize       = StructSize("FAuCraftItem");
+	inline auto RecipeOrderSize     = StructSize("FAuItemRecipeOrder");
+	inline auto SocketDataSize      = StructSize("FBuildingSocketData");
+	inline auto PlacementSocketSize = StructSize("FAuActorPlacementSingleSocketData");
+	inline auto SenderReceiverSize  = StructSize("FCrSenderReceiverData");
+	inline auto ConnectionDataSize  = StructSize("FCrPackageTransportConnectionData");
+	inline auto HelperSize          = StructSize("FCrMassEntityReplicationHelper");
 
 	// The map keys of the two game functions WAILA calls, so the resolves and the
 	// feature declarations below spell each one once.
 	namespace Keys
 	{
-		inline constexpr const char* GetCraftingFragment = "UCrCraftingComponent::GetCraftingFragment";
-		inline constexpr const char* GetStoredItemsContainerInternal =
-			"UCrBuildingItemStorageComponent::GetStoredItemsContainerInternal";
+		inline constexpr const char* GetCraftingFragment             = "UCrCraftingComponent::GetCraftingFragment";
+		inline constexpr const char* GetStoredItemsContainerInternal = "UCrBuildingItemStorageComponent::GetStoredItemsContainerInternal";
 	}
 
 	// The SDK's helpers, under the names the detectors use.
@@ -151,12 +150,11 @@ namespace Waila::Fields
 	inline bool ResolveSize(IPluginHookScanner* scanner, const IPluginSelf* self, PluginFieldSpec& row)
 	{
 		PluginFieldRequest request = PLUGIN_FIELD_REQUEST_INIT;
-		request.key       = row.key;
-		request.className = row.className;
-		request.builtCL   = PLUGIN_GAME_BUILT_CL;
+		request.key                = row.key;
+		request.className          = row.className;
+		request.builtCL            = PLUGIN_GAME_BUILT_CL;
 		PluginFieldResult result{};
-		if (!scanner->ResolveField(self, &request, &result))
-			return false;
+		if (!scanner->ResolveField(self, &request, &result)) return false;
 		row.size   = result.size;
 		row.offset = 0;
 		return true;
@@ -167,8 +165,7 @@ namespace Waila::Fields
 	// resolve (or Resolve found a size it cannot read), the same as no send yet.
 	inline double StartSendTimeOf(const void* connection)
 	{
-		if (!connection || ConnectionStartSendTime.offset < 0)
-			return 0.0;
+		if (!connection || ConnectionStartSendTime.offset < 0) return 0.0;
 		const uint8_t* at = static_cast<const uint8_t*>(connection) + ConnectionStartSendTime.offset;
 		if (ConnectionStartSendTime.resolvedSize == sizeof(float))
 		{
@@ -194,10 +191,14 @@ namespace Waila::Fields
 		template <class Element>
 		StructArray(const SDK::TArray<Element>* array, const PluginFieldSpec& size)
 		{
-			if (!array || size.size == 0)
-				return;
+			if (!array || size.size == 0) return;
 			// TArray is the engine's own layout: the data pointer, then Num.
-			struct Header { const uint8_t* data; int32_t num; int32_t max; } header;
+			struct Header
+			{
+				const uint8_t* data;
+				int32_t        num;
+				int32_t        max;
+			} header;
 			std::memcpy(&header, array, sizeof(header));
 			if (header.data && header.num > 0)
 			{
@@ -207,7 +208,7 @@ namespace Waila::Fields
 			}
 		}
 
-		int32_t Num() const { return m_num; }
+		int32_t        Num() const { return m_num; }
 		const uint8_t* At(int32_t index) const { return m_data + static_cast<size_t>(index) * m_stride; }
 
 	private:
@@ -227,22 +228,25 @@ namespace Waila::Fields
 	inline SDK::UCrBuildingData* BuildingDataOf(SDK::ACrBuildingActorBase* building)
 	{
 		SDK::UAuActorPlacementData* placement = ValueOr<SDK::UAuActorPlacementData*>(PlacementData, building, nullptr);
-		return placement && placement->IsA(SDK::UCrBuildingData::StaticClass())
-			? static_cast<SDK::UCrBuildingData*>(placement)
-			: nullptr;
+		return placement && placement->IsA(SDK::UCrBuildingData::StaticClass()) ? static_cast<SDK::UCrBuildingData*>(placement) : nullptr;
 	}
 
 	// The brush a building or an item shows as its icon, or null.
-	inline const SDK::FSlateBrush* IconOf(const SDK::UCrBuildingData* data) { return BuildingIcon.In(static_cast<const void*>(data)); }
-	inline const SDK::FSlateBrush* IconOf(const SDK::UAuItemDataBase* data) { return ItemIcon.In(static_cast<const void*>(data)); }
+	inline const SDK::FSlateBrush* IconOf(const SDK::UCrBuildingData* data)
+	{
+		return BuildingIcon.In(static_cast<const void*>(data));
+	}
+	inline const SDK::FSlateBrush* IconOf(const SDK::UAuItemDataBase* data)
+	{
+		return ItemIcon.In(static_cast<const void*>(data));
+	}
 
 	// The localized name and description of a building. False without data.
 	inline bool ReadBuildingTexts(SDK::UCrBuildingData* data, std::string& name, std::string& description)
 	{
 		const SDK::FText* nameText = BuildingName.In(data);
 		const SDK::FText* descText = BuildingDesc.In(data);
-		if (!nameText || !descText)
-			return false;
+		if (!nameText || !descText) return false;
 
 		name        = SDK::UKismetTextLibrary::Conv_TextToString(*nameText).ToString();
 		description = SDK::UKismetTextLibrary::Conv_TextToString(*descText).ToString();
@@ -257,16 +261,13 @@ namespace Waila::Fields
 	inline std::string UniqueNameOf(const SDK::UAuItemDataBase* item)
 	{
 		const SDK::FName* name = UniqueItemName.In(static_cast<const void*>(item));
-		if (!name)
-			return std::string();
+		if (!name) return std::string();
 
 		std::string unique = name->ToString();
-		if (!unique.empty() && unique != "None")
-			return unique;
+		if (!unique.empty() && unique != "None") return unique;
 
 		unique = item->Class ? item->Class->GetName() : std::string();
-		if (unique.size() > 2 && _stricmp(unique.c_str() + unique.size() - 2, "_C") == 0)
-			unique.resize(unique.size() - 2);
+		if (unique.size() > 2 && _stricmp(unique.c_str() + unique.size() - 2, "_C") == 0) unique.resize(unique.size() - 2);
 		return unique;
 	}
 
@@ -280,7 +281,7 @@ namespace Waila::Fields
 	// recipe's output), or null.
 	inline SDK::UClass* OrderItemClass(const void* order)
 	{
-		const auto* item = OrderItem.In(order);
+		const auto*  item      = OrderItem.In(order);
 		SDK::UClass* itemClass = item ? *item : nullptr;
 		return itemClass;
 	}
@@ -289,16 +290,20 @@ namespace Waila::Fields
 	// (icon, display name, unique name) lives on the class default object.
 	inline SDK::UAuItemDataBase* ItemDefaultsOf(SDK::UClass* itemClass)
 	{
-		if (!itemClass)
-			return nullptr;
+		if (!itemClass) return nullptr;
 
 		SDK::UObject* cdo = itemClass->ClassDefaultObject;
-		if (!cdo)
-			return nullptr;
+		if (!cdo) return nullptr;
 
 		bool isItem = false;
-		try { isItem = cdo->IsA(SDK::UAuItemDataBase::StaticClass()); }
-		catch (...) { return nullptr; }
+		try
+		{
+			isItem = cdo->IsA(SDK::UAuItemDataBase::StaticClass());
+		}
+		catch (...)
+		{
+			return nullptr;
+		}
 
 		return isItem ? static_cast<SDK::UAuItemDataBase*>(cdo) : nullptr;
 	}
@@ -324,7 +329,7 @@ namespace Waila::Fields
 
 	inline QueuedCraft FirstQueuedCraft(const SDK::UCrCraftingComponent* component)
 	{
-		QueuedCraft first;
+		QueuedCraft       first;
 		const StructArray queue(ItemsToCraft.In(static_cast<const void*>(component)), CraftItemSize);
 		if (queue.Num() > 0)
 		{
@@ -342,8 +347,7 @@ namespace Waila::Fields
 		used  = 0;
 		for (int32_t i = 0; i < sockets.Num(); ++i)
 		{
-			if (ValueOr<int32_t>(SocketUseCount, sockets.At(i)) > 0)
-				++used;
+			if (ValueOr<int32_t>(SocketUseCount, sockets.At(i)) > 0) ++used;
 		}
 	}
 }
@@ -379,18 +383,18 @@ namespace Waila::Features
 		return all;
 	}
 
-	inline const KeyList BuildingKeys = KeysOf(PlacementData, BuildingName, BuildingDesc, BuildingIcon,
-		PlacementSockets, PlacementSocketSize, SocketUseCount);
+	inline const KeyList BuildingKeys =
+		KeysOf(PlacementData, BuildingName, BuildingDesc, BuildingIcon, PlacementSockets, PlacementSocketSize, SocketUseCount);
 
-	inline const KeyList ItemKeys = Join(BuildingKeys,
-		KeysOf(Keys::GetStoredItemsContainerInternal, ItemName, UniqueItemName, ItemIcon, ItemStorage, GridColumns,
-			GridRows, StorageItems, SlotDisabled, SlotItem, SimpleItemCount, SimpleItemData, StorageItemSize));
+	inline const KeyList ItemKeys =
+		Join(BuildingKeys, KeysOf(Keys::GetStoredItemsContainerInternal, ItemName, UniqueItemName, ItemIcon, ItemStorage, GridColumns,
+		                          GridRows, StorageItems, SlotDisabled, SlotItem, SimpleItemCount, SimpleItemData, StorageItemSize));
 
-	inline const KeyList CrafterKeys = Join(ItemKeys,
-		KeysOf(Keys::GetCraftingFragment, CraftComponent, CraftingSettings, SettingsSpeed, ItemsToCraft,
-			NeededResources, RecipeOutputItem, RecipeBuildTime, InItemStorage, SimpleItemCount,
-			QueuedRecipe, QueuedOutput, OrderItem, OrderCount, FragMultiplier, FragMissingItems, FragOutputFull,
-			FragSelected, FragSpeed, CraftItemSize, RecipeOrderSize));
+	inline const KeyList CrafterKeys =
+		Join(ItemKeys,
+		     KeysOf(Keys::GetCraftingFragment, CraftComponent, CraftingSettings, SettingsSpeed, ItemsToCraft, NeededResources,
+		            RecipeOutputItem, RecipeBuildTime, InItemStorage, SimpleItemCount, QueuedRecipe, QueuedOutput, OrderItem, OrderCount,
+		            FragMultiplier, FragMissingItems, FragOutputFull, FragSelected, FragSpeed, CraftItemSize, RecipeOrderSize));
 
 	inline PluginMap::Feature Buildings{ "buildings", "Building names and descriptions", BuildingKeys, {} };
 
@@ -398,50 +402,82 @@ namespace Waila::Features
 
 	inline PluginMap::Feature Crafters{ "crafters", "Crafter recipes and progress", CrafterKeys, {} };
 
-	inline PluginMap::Feature DroneRails{ "drone-rails", "Drone rails",
-		Join(CrafterKeys, KeysOf(SocketsData, Spline, SocketRef, SocketTransform, SocketDataSize)), {} };
+	inline PluginMap::Feature DroneRails{
+		"drone-rails", "Drone rails", Join(CrafterKeys, KeysOf(SocketsData, Spline, SocketRef, SocketTransform, SocketDataSize)), {}
+	};
 
-	inline PluginMap::Feature PackageTransport{ "package-transport", "Package transport",
-		Join(ItemKeys, KeysOf(PackageTransportReplicator, SendingTime, SenderReceiversContainer, AllSenderReceiversData,
-			ConnectionsContainer, ConnectionsData, ConnectionSender, ConnectionItem, ConnectionStartSendTime,
-			HelperNetID, HelperEntity, HelperSize, SenderIsSender, SenderLocation, SenderItemType, SenderEntity,
-			SenderReceiverSize, ConnectionDataSize)), {} };
+	inline PluginMap::Feature PackageTransport{
+		"package-transport",
+		"Package transport",
+		Join(ItemKeys,
+		     KeysOf(PackageTransportReplicator, SendingTime, SenderReceiversContainer, AllSenderReceiversData, ConnectionsContainer,
+		            ConnectionsData, ConnectionSender, ConnectionItem, ConnectionStartSendTime, HelperNetID, HelperEntity, HelperSize,
+		            SenderIsSender, SenderLocation, SenderItemType, SenderEntity, SenderReceiverSize, ConnectionDataSize)),
+		{}
+	};
 
 	// The send rate of each cargo connection, for the rail card's Cargo Receivers
 	// and Senders. Its own feature: a name the game drops turns off those rates
 	// and leaves the Cargo Sender card as it is.
-	inline PluginMap::Feature PackageRates{ "package-rates", "Cargo send rates on the rail card",
-		Join(ItemKeys, KeysOf(PackageTransportReplicator, SendingTime, ConnectionsContainer, ConnectionsData,
-			ConnectionSender, ConnectionReceiver, ConnectionAmount, ConnectionItem, ConnectionStartSendTime,
-			HelperEntity, HelperSize, ConnectionDataSize)), {} };
+	inline PluginMap::Feature PackageRates{ "package-rates",
+	                                        "Cargo send rates on the rail card",
+	                                        Join(ItemKeys,
+		                                         KeysOf(PackageTransportReplicator, SendingTime, ConnectionsContainer, ConnectionsData,
+		                                                ConnectionSender, ConnectionReceiver, ConnectionAmount, ConnectionItem,
+		                                                ConnectionStartSendTime, HelperEntity, HelperSize, ConnectionDataSize)),
+	                                        {} };
 
 	// Declares them all. Call first in OnPluginLoadHooks. The rail sources
 	// feature (rail_mass.cpp) lists the keys of its own reader, which are many
 	// and live with the code that reads them, and the Items keys it builds on.
 	inline bool Declare(IPluginSelf* self, IPluginHookScanner* scanner)
 	{
-		const bool listed = PluginMap::DeclareFeatures(scanner, self, Buildings, Items, Crafters, DroneRails, PackageTransport, PackageRates);
+		const bool listed =
+			PluginMap::DeclareFeatures(scanner, self, Buildings, Items, Crafters, DroneRails, PackageTransport, PackageRates);
 		return RailMass::Declare(self, scanner, ItemKeys) && listed;
 	}
 
 	// What each card can show: every key it uses is on.
-	inline bool ShowBuildings()        { return Buildings.On(); }
-	inline bool ShowItems()            { return Items.On(); }
-	inline bool ShowCrafters()         { return Crafters.On(); }
-	inline bool ShowDroneRails()       { return DroneRails.On(); }
-	inline bool ShowPackageTransport() { return PackageTransport.On(); }
-	inline bool ShowPackageRates()     { return PackageRates.On(); }
+	inline bool ShowBuildings()
+	{
+		return Buildings.On();
+	}
+	inline bool ShowItems()
+	{
+		return Items.On();
+	}
+	inline bool ShowCrafters()
+	{
+		return Crafters.On();
+	}
+	inline bool ShowDroneRails()
+	{
+		return DroneRails.On();
+	}
+	inline bool ShowPackageTransport()
+	{
+		return PackageTransport.On();
+	}
+	inline bool ShowPackageRates()
+	{
+		return PackageRates.On();
+	}
 
 	// A drone rail's sources and destinations from the game's Mass data.
-	inline bool ShowRailSources()      { return RailMass::Available(); }
+	inline bool ShowRailSources()
+	{
+		return RailMass::Available();
+	}
 
 	// Any card at all. With none on, nothing needs aiming at.
 	inline bool ShowAnyCard()
 	{
-		return ShowBuildings() || ShowItems() || ShowCrafters() || ShowDroneRails()
-			|| ShowPackageTransport() || ShowRailSources();
+		return ShowBuildings() || ShowItems() || ShowCrafters() || ShowDroneRails() || ShowPackageTransport() || ShowRailSources();
 	}
 
 	// The rail's max, from the lane's own speed and spacing.
-	inline bool ShowRailCapacity()     { return RailMass::CapacityAvailable(); }
+	inline bool ShowRailCapacity()
+	{
+		return RailMass::CapacityAvailable();
+	}
 }

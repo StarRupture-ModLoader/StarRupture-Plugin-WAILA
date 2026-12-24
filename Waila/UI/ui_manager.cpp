@@ -73,8 +73,7 @@ namespace Waila::UI
 
 		LOG_DEBUG("WailaUIManager::Initialize: reading settings from config");
 		ApplySettings();
-		LOG_DEBUG("WailaUIManager::Initialize: MaxDistance = %.1f, Scale = %.2f",
-			m_maxDistance, m_scale);
+		LOG_DEBUG("WailaUIManager::Initialize: MaxDistance = %.1f, Scale = %.2f", m_maxDistance, m_scale);
 
 		LOG_DEBUG("WailaUIManager::Initialize: complete");
 	}
@@ -140,8 +139,7 @@ namespace Waila::UI
 
 			// Go to Item is game thread only. A RELOAD shuts down on it; process exit
 			// does not, and then the places go with Go to Item's own shutdown.
-			if (m_self->hooks->Engine && m_self->hooks->Engine->IsGameThread && m_self->hooks->Engine->IsGameThread())
-				CloseGoPlaces(true);
+			if (m_self->hooks->Engine && m_self->hooks->Engine->IsGameThread && m_self->hooks->Engine->IsGameThread()) CloseGoPlaces(true);
 
 			if (m_self->hooks->UI)
 			{
@@ -177,10 +175,10 @@ namespace Waila::UI
 	// OnConfigChanged, which is given the new value directly.
 	void WailaUIManager::ApplySettings()
 	{
-		m_maxDistance           = WailaPluginConfig::Config::GetMaxDistance();
-		m_scale                 = WailaPluginConfig::Config::GetScale();
-		m_opacity               = WailaPluginConfig::Config::GetOpacity();
-		m_showDescriptions      = WailaPluginConfig::Config::ShouldRenderDescriptions();
+		m_maxDistance      = WailaPluginConfig::Config::GetMaxDistance();
+		m_scale            = WailaPluginConfig::Config::GetScale();
+		m_opacity          = WailaPluginConfig::Config::GetOpacity();
+		m_showDescriptions = WailaPluginConfig::Config::ShouldRenderDescriptions();
 		m_goEnabled.store(WailaPluginConfig::Config::IsGoToTargetEnabled());
 
 		ClampSettings();
@@ -189,14 +187,14 @@ namespace Waila::UI
 
 	void WailaUIManager::UpdateWindowHints(float width, float height)
 	{
-		m_widgetHints.width   = width;
-		m_widgetHints.height  = height;
-		m_widgetHints.pos_x   = -1.f;   // let the player place it
-		m_widgetHints.pos_y   = -1.f;
-		m_widgetHints.pivot_x = 0.f;
-		m_widgetHints.pivot_y = 0.f;
-		m_widgetHints.size_cond = 0;    // Always — a scale change lands immediately
-		m_widgetHints.pos_cond  = 1;    // FirstUseEver
+		m_widgetHints.width     = width;
+		m_widgetHints.height    = height;
+		m_widgetHints.pos_x     = -1.f; // let the player place it
+		m_widgetHints.pos_y     = -1.f;
+		m_widgetHints.pivot_x   = 0.f;
+		m_widgetHints.pivot_y   = 0.f;
+		m_widgetHints.size_cond = 0; // Always — a scale change lands immediately
+		m_widgetHints.pos_cond  = 1; // FirstUseEver
 
 		// NoBackground matters: the card is drawn by hand, so ImGui's own window
 		// frame would sit around it as a second, larger box.
@@ -209,16 +207,13 @@ namespace Waila::UI
 		// ModLoader UI (F2) has a cursor up. The render callback reserves the content
 		// region with an ID-less Dummy, which keeps every pixel of the card a drag
 		// handle rather than a widget.
-		m_widgetHints.extra_window_flags = PluginWindowFlags_NoTitleBar
-		                                 | PluginWindowFlags_NoResize
-		                                 | PluginWindowFlags_NoScrollbar
-		                                 | PluginWindowFlags_NoBackground;
+		m_widgetHints.extra_window_flags =
+			PluginWindowFlags_NoTitleBar | PluginWindowFlags_NoResize | PluginWindowFlags_NoScrollbar | PluginWindowFlags_NoBackground;
 	}
 
 	void WailaUIManager::RegisterMainWidget()
 	{
-		if (!m_self || !m_self->hooks || !m_self->hooks->UI || m_widgetHandle)
-			return;
+		if (!m_self || !m_self->hooks || !m_self->hooks->UI || m_widgetHandle) return;
 
 		// Seeded with the smallest card so the first frame is never over-sized;
 		// Tick replaces this the moment there is something to show.
@@ -241,8 +236,7 @@ namespace Waila::UI
 
 	void WailaUIManager::UnregisterMainWidget()
 	{
-		if (!m_self || !m_self->hooks || !m_self->hooks->UI || !m_widgetHandle)
-			return;
+		if (!m_self || !m_self->hooks || !m_self->hooks->UI || !m_widgetHandle) return;
 
 		m_self->hooks->UI->UnregisterWidget(m_widgetHandle);
 		m_widgetHandle  = nullptr;
@@ -253,12 +247,10 @@ namespace Waila::UI
 	// here as the one to unregister with, so the name is stored as registered.
 	void WailaUIManager::RegisterGoKey()
 	{
-		if (!m_self || !m_self->hooks || !m_self->hooks->Input)
-			return;
+		if (!m_self || !m_self->hooks || !m_self->hooks->Input) return;
 
 		WailaPluginConfig::Config::GetGoToTargetKey(m_goKeyName, sizeof(m_goKeyName));
-		if (m_goKeyName[0])
-			m_self->hooks->Input->RegisterKeybindByName(m_goKeyName, EModKeyEvent::Pressed, &WailaUIManager::OnGoKey);
+		if (m_goKeyName[0]) m_self->hooks->Input->RegisterKeybindByName(m_goKeyName, EModKeyEvent::Pressed, &WailaUIManager::OnGoKey);
 	}
 
 	void WailaUIManager::UnregisterGoKey()
@@ -281,8 +273,7 @@ namespace Waila::UI
 	void WailaUIManager::StartGoPlace(const Waila::UI::CardModel& card, SDK::AActor* actor, Target kind)
 	{
 		const GoToItemApi* api = GoToItem::GetIfOn();
-		if (!api || !GOTOITEM_HAS(api, TrackPlace) || !GOTOITEM_HAS(api, UntrackPlace))
-			return;
+		if (!api || !GOTOITEM_HAS(api, TrackPlace) || !GOTOITEM_HAS(api, UntrackPlace)) return;
 
 		// Drop the keys Go to Item no longer has (unticked, arrived, a save loaded).
 		// IsTrackedTarget comes before TrackPlace in the table, so it is there too.
@@ -306,54 +297,47 @@ namespace Waila::UI
 		{
 			if (kind == Target::Rail || have.kind == Target::Rail)
 			{
-				if (kind == have.kind && actor->Index == have.actorIndex)
-					return;
+				if (kind == have.kind && actor->Index == have.actorIndex) return;
 				continue;
 			}
 			const double dx = have.x - at.X, dy = have.y - at.Y, dz = have.z - at.Z;
-			if (dx * dx + dy * dy + dz * dz <= kSameBuildingCm * kSameBuildingCm)
-				return;
+			if (dx * dx + dy * dy + dz * dz <= kSameBuildingCm * kSameBuildingCm) return;
 		}
-		if (m_goPlaces.size() >= kMaxGoPlaces)
-			return;
+		if (m_goPlaces.size() >= kMaxGoPlaces) return;
 
 		GoToPlace place = {};
-		place.size = sizeof(GoToPlace);
+		place.size      = sizeof(GoToPlace);
 		snprintf(place.name, sizeof(place.name), "%s", card.title.c_str());
 		place.x           = at.X;
 		place.y           = at.Y;
 		place.z           = at.Z;
-		place.actorIndex  = actor->Index;   // Go to Item re-checks the slot and class every tick
-		place.actorSerial = 0;              // the engine hands most actors no serial
+		place.actorIndex  = actor->Index; // Go to Item re-checks the slot and class every tick
+		place.actorSerial = 0;            // the engine hands most actors no serial
 		// A production building shows the item it makes, as Go to Item's own mark
 		// for that item does. Without one the mark shows the title's first letter.
 		snprintf(place.iconItemKey, sizeof(place.iconItemKey), "%s", card.outputItemKey.c_str());
 
-		uint64_t key = 0;
+		uint64_t      key    = 0;
 		const int32_t result = api->TrackPlace(&place, &key);
-		if (result == GOTO_OK)
-			m_goPlaces.push_back({ key, kind, at.X, at.Y, at.Z, actor->Index });
+		if (result == GOTO_OK) m_goPlaces.push_back({ key, kind, at.X, at.Y, at.Z, actor->Index });
 	}
 
 	// Closes WAILA's places: all of them, or only those whose card's feature is off.
 	// A place already gone from Go to Item (GOTO_UNKNOWN_TARGET) counts as closed.
 	void WailaUIManager::CloseGoPlaces(bool all)
 	{
-		if (m_goPlaces.empty())
-			return;
+		if (m_goPlaces.empty()) return;
 
 		// Nothing to close: leave Go to Item alone (this runs every tick).
 		bool any = all;
 		for (size_t i = 0; !any && i < m_goPlaces.size(); ++i)
 			any = !TargetOn(m_goPlaces[i].kind);
-		if (!any)
-			return;
+		if (!any) return;
 
 		// Keep the keys until the call got through: a place left open while Go to Item
 		// is off is still open when it comes back, and must stay closable.
 		const GoToItemApi* api = GoToItem::GetIfOn();
-		if (!api || !GOTOITEM_HAS(api, UntrackPlace))
-			return;
+		if (!api || !GOTOITEM_HAS(api, UntrackPlace)) return;
 
 		for (size_t i = 0; i < m_goPlaces.size();)
 		{
@@ -370,15 +354,15 @@ namespace Waila::UI
 	{
 		switch (kind)
 		{
-		case Target::Crafter:       return Waila::Features::ShowCrafters();
-		case Target::Storage:       return Waila::Features::ShowItems();
-		case Target::Power:         return Waila::Features::ShowBuildings();
-		case Target::CoolerActive:  return Waila::Features::ShowBuildings();
-		case Target::CoolerPassive: return Waila::Features::ShowBuildings();
-		case Target::Sender:        return Waila::Features::ShowPackageTransport();
-		case Target::Receiver:      return Waila::Features::ShowItems();
-		case Target::Rail:          return Waila::Features::ShowRailSources() || Waila::Features::ShowDroneRails();
-		default:                    return false;
+			case Target::Crafter: return Waila::Features::ShowCrafters();
+			case Target::Storage: return Waila::Features::ShowItems();
+			case Target::Power: return Waila::Features::ShowBuildings();
+			case Target::CoolerActive: return Waila::Features::ShowBuildings();
+			case Target::CoolerPassive: return Waila::Features::ShowBuildings();
+			case Target::Sender: return Waila::Features::ShowPackageTransport();
+			case Target::Receiver: return Waila::Features::ShowItems();
+			case Target::Rail: return Waila::Features::ShowRailSources() || Waila::Features::ShowDroneRails();
+			default: return false;
 		}
 	}
 
@@ -386,9 +370,7 @@ namespace Waila::UI
 	{
 		bool ParseConfigBool(const char* value)
 		{
-			return value && (_stricmp(value, "true") == 0 ||
-			                 _stricmp(value, "yes")  == 0 ||
-			                 strcmp(value, "1") == 0);
+			return value && (_stricmp(value, "true") == 0 || _stricmp(value, "yes") == 0 || strcmp(value, "1") == 0);
 		}
 	}
 
@@ -401,9 +383,12 @@ namespace Waila::UI
 		// writes the ini when the widget is released, so re-reading the config here
 		// would hand back the *previous* setting — the edit would appear to take
 		// two changes to land. Take the value from the callback instead.
-		if      (strcmp(key, "Max Distance") == 0) s_instance->m_maxDistance = strtof(newValue, nullptr);
-		else if (strcmp(key, "Scale")        == 0) s_instance->m_scale       = strtof(newValue, nullptr);
-		else if (strcmp(key, "Opacity")      == 0) s_instance->m_opacity     = strtof(newValue, nullptr);
+		if (strcmp(key, "Max Distance") == 0)
+			s_instance->m_maxDistance = strtof(newValue, nullptr);
+		else if (strcmp(key, "Scale") == 0)
+			s_instance->m_scale = strtof(newValue, nullptr);
+		else if (strcmp(key, "Opacity") == 0)
+			s_instance->m_opacity = strtof(newValue, nullptr);
 		else if (strcmp(key, "Go To Target") == 0)
 		{
 			s_instance->m_goEnabled.store(ParseConfigBool(newValue));
@@ -414,7 +399,8 @@ namespace Waila::UI
 			s_instance->m_showDescriptions = ParseConfigBool(newValue);
 			Card::SetShowDescriptions(s_instance->m_showDescriptions);
 		}
-		else return;   // not a setting that changes how the card looks
+		else
+			return; // not a setting that changes how the card looks
 
 		s_instance->ClampSettings();
 
@@ -447,8 +433,7 @@ namespace Waila::UI
 		{
 			if (m_self->hooks->UI && m_self->hooks->UI->IsOverlayOpen())
 				goRequested = false;
-			else if (m_self->hooks->GameMenu
-				&& (m_self->hooks->GameMenu->GetUIState() & (PLUGIN_UI_PAUSE_MENU | PLUGIN_UI_CURSOR_UP)))
+			else if (m_self->hooks->GameMenu && (m_self->hooks->GameMenu->GetUIState() & (PLUGIN_UI_PAUSE_MENU | PLUGIN_UI_CURSOR_UP)))
 				goRequested = false;
 		}
 		CloseGoPlaces(!m_goEnabled.load());
@@ -477,10 +462,10 @@ namespace Waila::UI
 
 		RailDetector::SampleRates(deltaSeconds);
 
-		Waila::Core::RaycastHit hit;
-		Waila::CrafterInfo  info;
-		Waila::StorageInfo  storageInfo;
-		Waila::PowerInfo    powerInfo;
+		Waila::Core::RaycastHit  hit;
+		Waila::CrafterInfo       info;
+		Waila::StorageInfo       storageInfo;
+		Waila::PowerInfo         powerInfo;
 		Waila::CoolerActiveInfo  coolerActiveInfo;
 		Waila::CoolerPassiveInfo coolerPassiveInfo;
 		Waila::CargoSenderInfo   cargoSenderInfo;
@@ -489,7 +474,7 @@ namespace Waila::UI
 
 		// Perform raycast and extract info immediately (while actor pointer is valid)
 		// PerformRaycast always fills hit.rayStart/rayEnd even on a miss, so we can visualise both cases.
-		bool bHit = m_raycaster.PerformRaycast(m_maxDistance, hit);
+		bool   bHit  = m_raycaster.PerformRaycast(m_maxDistance, hit);
 		Target aimed = Target::None;
 		if (bHit && hit.actor)
 		{
@@ -498,44 +483,37 @@ namespace Waila::UI
 			if (Waila::CrafterDetector::IsCrafter(hit.actor))
 			{
 				aimed = Target::Crafter;
-				if (Waila::Features::ShowCrafters())
-					Waila::CrafterDetector::GetCrafterInfo(hit.actor, info);
+				if (Waila::Features::ShowCrafters()) Waila::CrafterDetector::GetCrafterInfo(hit.actor, info);
 			}
 			else if (Waila::StorageDetector::IsStorage(hit.actor))
 			{
 				aimed = Target::Storage;
-				if (Waila::Features::ShowItems())
-					Waila::StorageDetector::GetStorageInfo(hit.actor, storageInfo);
+				if (Waila::Features::ShowItems()) Waila::StorageDetector::GetStorageInfo(hit.actor, storageInfo);
 			}
 			else if (Waila::PowerDetector::IsGenerator(hit.actor))
 			{
 				aimed = Target::Power;
-				if (Waila::Features::ShowBuildings())
-					Waila::PowerDetector::GetPowerInfo(hit.actor, powerInfo);
+				if (Waila::Features::ShowBuildings()) Waila::PowerDetector::GetPowerInfo(hit.actor, powerInfo);
 			}
 			else if (Waila::CoolerActiveDetector::IsCoolerActive(hit.actor))
 			{
 				aimed = Target::CoolerActive;
-				if (Waila::Features::ShowBuildings())
-					Waila::CoolerActiveDetector::GetCoolerActiveInfo(hit.actor, coolerActiveInfo);
+				if (Waila::Features::ShowBuildings()) Waila::CoolerActiveDetector::GetCoolerActiveInfo(hit.actor, coolerActiveInfo);
 			}
 			else if (Waila::CoolerPassiveDetector::IsCoolerPassive(hit.actor))
 			{
 				aimed = Target::CoolerPassive;
-				if (Waila::Features::ShowBuildings())
-					Waila::CoolerPassiveDetector::GetCoolerPassiveInfo(hit.actor, coolerPassiveInfo);
+				if (Waila::Features::ShowBuildings()) Waila::CoolerPassiveDetector::GetCoolerPassiveInfo(hit.actor, coolerPassiveInfo);
 			}
 			else if (Waila::CargoSenderDetector::IsSender(hit.actor))
 			{
 				aimed = Target::Sender;
-				if (Waila::Features::ShowPackageTransport())
-					Waila::CargoSenderDetector::GetSenderInfo(hit.actor, cargoSenderInfo);
+				if (Waila::Features::ShowPackageTransport()) Waila::CargoSenderDetector::GetSenderInfo(hit.actor, cargoSenderInfo);
 			}
 			else if (Waila::CargoReceiverDetector::IsReceiver(hit.actor))
 			{
 				aimed = Target::Receiver;
-				if (Waila::Features::ShowItems())
-					Waila::CargoReceiverDetector::GetReceiverInfo(hit.actor, cargoReceiverInfo);
+				if (Waila::Features::ShowItems()) Waila::CargoReceiverDetector::GetReceiverInfo(hit.actor, cargoReceiverInfo);
 			}
 			else if (Waila::RailDetector::IsRail(hit.actor))
 			{
@@ -550,17 +528,24 @@ namespace Waila::UI
 		// strings and image ids, so the render thread can never chase an
 		// actor that has since been destroyed.
 		Waila::UI::CardModel card;
-		if (info.IsValid())                   Waila::UI::Card::FromCrafter(info, card);
-		else if (storageInfo.IsValid())       Waila::UI::Card::FromStorage(storageInfo, card);
-		else if (powerInfo.IsValid())         Waila::UI::Card::FromPower(powerInfo, card);
-		else if (coolerActiveInfo.IsValid())  Waila::UI::Card::FromCoolerActive(coolerActiveInfo, card);
-		else if (coolerPassiveInfo.IsValid()) Waila::UI::Card::FromCoolerPassive(coolerPassiveInfo, card);
-		else if (cargoSenderInfo.IsValid())   Waila::UI::Card::FromCargoSender(cargoSenderInfo, card);
-		else if (cargoReceiverInfo.IsValid()) Waila::UI::Card::FromCargoReceiver(cargoReceiverInfo, card);
-		else if (railInfo.IsValid())          Waila::UI::Card::FromRail(railInfo, card);
+		if (info.IsValid())
+			Waila::UI::Card::FromCrafter(info, card);
+		else if (storageInfo.IsValid())
+			Waila::UI::Card::FromStorage(storageInfo, card);
+		else if (powerInfo.IsValid())
+			Waila::UI::Card::FromPower(powerInfo, card);
+		else if (coolerActiveInfo.IsValid())
+			Waila::UI::Card::FromCoolerActive(coolerActiveInfo, card);
+		else if (coolerPassiveInfo.IsValid())
+			Waila::UI::Card::FromCoolerPassive(coolerPassiveInfo, card);
+		else if (cargoSenderInfo.IsValid())
+			Waila::UI::Card::FromCargoSender(cargoSenderInfo, card);
+		else if (cargoReceiverInfo.IsValid())
+			Waila::UI::Card::FromCargoReceiver(cargoReceiverInfo, card);
+		else if (railInfo.IsValid())
+			Waila::UI::Card::FromRail(railInfo, card);
 
-		if (goRequested && m_goEnabled.load() && card.valid && bHit && hit.actor && TargetOn(aimed))
-			StartGoPlace(card, hit.actor, aimed);
+		if (goRequested && m_goEnabled.load() && card.valid && bHit && hit.actor && TargetOn(aimed)) StartGoPlace(card, hit.actor, aimed);
 
 		// Size the window to exactly what the card will paint, at the current scale.
 		const bool hasCard = card.valid;
@@ -574,11 +559,11 @@ namespace Waila::UI
 		// Store the card and debug ray under lock for the render thread
 		{
 			std::lock_guard<std::mutex> lock(m_infoMutex);
-			m_pendingCard        = std::move(card);
-			m_debugRay.start     = hit.rayStart;
-			m_debugRay.end       = hit.rayEnd;
-			m_debugRay.hit       = bHit;
-			m_debugRay.valid     = true;
+			m_pendingCard    = std::move(card);
+			m_debugRay.start = hit.rayStart;
+			m_debugRay.end   = hit.rayEnd;
+			m_debugRay.hit   = bHit;
+			m_debugRay.valid = true;
 		}
 
 		if (m_self->hooks && m_self->hooks->UI && m_widgetHandle)
@@ -599,8 +584,7 @@ namespace Waila::UI
 	{
 		try
 		{
-			if (!imgui || !m_self)
-				return;
+			if (!imgui || !m_self) return;
 
 			Waila::UI::CardModel card;
 			{
@@ -608,8 +592,7 @@ namespace Waila::UI
 				card = m_pendingCard;
 			}
 
-			if (!card.valid)
-				return;
+			if (!card.valid) return;
 
 			// Draw over the whole window rect rather than the padded content
 			// region -- with NoBackground the padding is just dead transparent
@@ -617,15 +600,13 @@ namespace Waila::UI
 			float wx = 0.f, wy = 0.f, ww = 0.f, wh = 0.f;
 			imgui->GetWindowPos(&wx, &wy);
 			imgui->GetWindowSize(&ww, &wh);
-			if (ww <= 1.f || wh <= 1.f)
-				return;
+			if (ww <= 1.f || wh <= 1.f) return;
 
 			// Still reserve the content region so ImGui keeps the window sized and
 			// leaves the body draggable when the overlay is unlocked.
 			float aw = 0.f, ah = 0.f;
 			imgui->GetContentRegionAvail(&aw, &ah);
-			if (aw > 0.f && ah > 0.f)
-				imgui->Dummy(aw, ah);
+			if (aw > 0.f && ah > 0.f) imgui->Dummy(aw, ah);
 
 			// The game thread sizes the window from the font the last frame drew with, so the
 			// first frame of a card shown after a font change is measured at the old font.

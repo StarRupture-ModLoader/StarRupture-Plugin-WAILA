@@ -5,7 +5,12 @@
 #include <string>
 #include <vector>
 
-namespace SDK { class AActor; class UAuItemDataBase; class UCrBuildingData; }
+namespace SDK
+{
+	class AActor;
+	class UAuItemDataBase;
+	class UCrBuildingData;
+}
 
 namespace Waila
 {
@@ -24,16 +29,16 @@ namespace Waila
 	{
 		SDK::UAuItemDataBase* itemData = nullptr;
 		std::string           displayName;
-		float                 perMinMax = -1.0f;   // what the makers put out at full speed
-		float                 perMinMin = -1.0f;   // what they can make with the inputs they get now
-		float                 perMinNow = -1.0f;   // moving now: what the makers put out and the takers requesting it want, the smaller
+		float                 perMinMax   = -1.0f; // what the makers put out at full speed
+		float                 perMinMin   = -1.0f; // what they can make with the inputs they get now
+		float                 perMinNow   = -1.0f; // moving now: what the makers put out and the takers requesting it want, the smaller
 		bool                  plusUnknown = false; // max and now are the makers' part: a Cargo Receiver brings more at no known rate
 
 		// The kinds of building making and taking it, names only, from the
 		// game's own Mass data (rail_mass.h): "2x Furnace, Furnace v.2". Empty
 		// when not known.
-		std::string           from;
-		std::string           to;
+		std::string from;
+		std::string to;
 
 		// The kinds in `from` whose makers are starved (missing an input of their
 		// own), and, when the takers requesting now want more than the rail
@@ -46,14 +51,14 @@ namespace Waila
 		// What the storage the network passes through holds of it, summed over
 		// those storages, and their name; negative when not read. Storage is
 		// neither a maker nor a consumer in the rates.
-		int64_t               stored   = -1;
-		std::string           storedIn;
+		int64_t     stored = -1;
+		std::string storedIn;
 	};
 
 	struct RailInfo
 	{
-		std::string buildingName;
-		std::string buildingDesc;
+		std::string           buildingName;
+		std::string           buildingDesc;
 		SDK::UCrBuildingData* buildingData = nullptr;
 
 		// What the rail is set to carry. Empty when it carries anything.
@@ -61,24 +66,30 @@ namespace Waila
 
 		// What the rail itself carries in items a minute, from its drone speed
 		// and spacing; negative when not read.
-		float   capacity    = -1.0f;
+		float capacity = -1.0f;
 
 		// How well the rail is fed right now, the first that holds: Starved when
 		// a maker upstream is short of an input, Short when the machines
 		// requesting an item want more of it than the rail can bring, Fed when
 		// neither and something takes from it, otherwise Unjudged (nothing takes
 		// from it, or a figure is unread).
-		enum class Feed : uint8_t { Unjudged, Fed, Short, Starved };
-		Feed    feed        = Feed::Unjudged;
+		enum class Feed : uint8_t
+		{
+			Unjudged,
+			Fed,
+			Short,
+			Starved
+		};
+		Feed feed = Feed::Unjudged;
 
-		int32_t sourceCount = 0;
-		bool    truncated   = false;   // the network walk hit a cap
-		std::vector<RailRateEntry> rates;   // items made first, then items only in storage
+		int32_t                    sourceCount = 0;
+		bool                       truncated   = false; // the network walk hit a cap
+		std::vector<RailRateEntry> rates;               // items made first, then items only in storage
 
-		bool        fromMass  = false;     // the rates come from the game's Mass data
-		int32_t     fromCount = 0;         // buildings named in the rates' From and To, by end
+		bool        fromMass  = false; // the rates come from the game's Mass data
+		int32_t     fromCount = 0;     // buildings named in the rates' From and To, by end
 		int32_t     destCount = 0;
-		std::string note;                  // stands in when there is nothing to list
+		std::string note; // stands in when there is nothing to list
 
 		bool IsValid() const { return !buildingName.empty(); }
 	};

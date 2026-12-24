@@ -12,7 +12,7 @@ namespace Waila::UI
 		Color(float rr, float gg, float bb, float aa = 1.0f) : r(rr), g(gg), b(bb), a(aa) {}
 
 		Color WithAlpha(float alpha) const { return Color(r, g, b, alpha); }
-		Color Scaled(float k)        const { return Color(r * k, g * k, b * k, a); }
+		Color Scaled(float k) const { return Color(r * k, g * k, b * k, a); }
 	};
 
 	// Which family of building the card is describing. Drives the accent so the
@@ -38,9 +38,9 @@ namespace Waila::UI
 
 	struct Palette
 	{
-		Color accentBand;    // the band along the card's top edge
-		Color accent;        // ring fill, key figures
-		Color accentDim;     // ring track, placeholders
+		Color accentBand; // the band along the card's top edge
+		Color accent;     // ring fill, key figures
+		Color accentDim;  // ring track, placeholders
 		Color background;
 		Color border;
 		Color textPrimary;
@@ -56,7 +56,7 @@ namespace Waila::UI
 		Palette Build(Accent accent, float opacity);
 
 		// Colour for a health state, resolved against the palette.
-		Color   Of(const Palette& pal, Health h);
+		Color Of(const Palette& pal, Health h);
 
 		// Pack for the ImDrawList API (0xAABBGGRR).
 		uint32_t Pack(const Color& c);
