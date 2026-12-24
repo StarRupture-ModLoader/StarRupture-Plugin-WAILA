@@ -1,0 +1,36 @@
+# Doxygen configuration for WAILA. Run `doxygen Doxyfile` from the repo root,
+# after creating the docs folder. Our plugin and test sources are documented;
+# the SDK submodules and build output are left out.
+
+PROJECT_NAME           = "WAILA"
+PROJECT_BRIEF          = "Look-at info cards for StarRupture"
+OUTPUT_DIRECTORY       = docs/api
+INPUT                  = README.md \
+                         Waila \
+                         Tests
+FILE_PATTERNS          = *.h *.cpp
+RECURSIVE              = YES
+EXCLUDE                = "StarRupture SDK" \
+                         plugin-sdk \
+                         build
+USE_MDFILE_AS_MAINPAGE = README.md
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_PRIVATE        = YES
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+TAB_SIZE               = 4
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+SOURCE_BROWSER         = YES
+HAVE_DOT               = NO
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = YES
+# Presence of comments is already enforced by the source check; with EXTRACT_ALL
+# this warning would only duplicate it.
+WARN_IF_UNDOCUMENTED   = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
