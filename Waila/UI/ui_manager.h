@@ -32,10 +32,18 @@ namespace Waila::UI
 		// What a card was built for, which says the feature it is behind.
 		enum class Target : uint8_t
 		{
-			None, Crafter, Storage, Power, CoolerActive, CoolerPassive, Sender, Receiver, Rail
+			None,
+			Crafter,
+			Storage,
+			Power,
+			CoolerActive,
+			CoolerPassive,
+			Sender,
+			Receiver,
+			Rail
 		};
 
-		WailaUIManager() = default;
+		WailaUIManager()  = default;
 		~WailaUIManager() = default;
 
 		void Initialize(IPluginSelf* self);
@@ -57,12 +65,12 @@ namespace Waila::UI
 
 		// ── Go To Target ─────────────────────────────────────────────────────
 		// Hands the aimed building to the Go to Item plugin as a place.
-		void RegisterGoKey();
-		void UnregisterGoKey();
-		void StartGoPlace(const Waila::UI::CardModel& card, SDK::AActor* actor, Target kind);
-		void CloseGoPlaces(bool all);
+		void        RegisterGoKey();
+		void        UnregisterGoKey();
+		void        StartGoPlace(const Waila::UI::CardModel& card, SDK::AActor* actor, Target kind);
+		void        CloseGoPlaces(bool all);
 		static bool TargetOn(Target kind);
-		void UpdateWindowHints(float width, float height);
+		void        UpdateWindowHints(float width, float height);
 
 		// Full read from the ini, for startup only.
 		void ApplySettings();
@@ -76,20 +84,20 @@ namespace Waila::UI
 		static void OnConfigChanged(const char* section, const char* key, const char* newValue);
 
 		// ── State ────────────────────────────────────────────────────────────
-		IPluginSelf* m_self = nullptr;
-		float m_maxDistance = 256.f;
+		IPluginSelf* m_self        = nullptr;
+		float        m_maxDistance = 256.f;
 
 		// Card presentation, refreshed from config on change.
-		float m_scale            = 1.f;
-		std::atomic<float> m_fontSize{ 15.f };   // the overlay font, as RenderWidget last saw it
-		float m_opacity          = 0.92f;
-		bool  m_showDescriptions = true;
+		float              m_scale = 1.f;
+		std::atomic<float> m_fontSize{ 15.f }; // the overlay font, as RenderWidget last saw it
+		float              m_opacity          = 0.92f;
+		bool               m_showDescriptions = true;
 
-		WidgetHandle      m_widgetHandle     = nullptr;
-		bool              m_widgetVisible    = false;
-		bool              m_cardsIdle        = false;   // Tick: every card is off, nothing is being aimed at
-		PluginWidgetDesc  m_widgetDesc       = {};
-		PluginWindowHints m_widgetHints      = {};
+		WidgetHandle      m_widgetHandle  = nullptr;
+		bool              m_widgetVisible = false;
+		bool              m_cardsIdle     = false; // Tick: every card is off, nothing is being aimed at
+		PluginWidgetDesc  m_widgetDesc    = {};
+		PluginWindowHints m_widgetHints   = {};
 
 		Waila::Core::WailaRaycastSystem m_raycaster;
 
@@ -97,7 +105,7 @@ namespace Waila::UI
 		// (game thread) reads the aimed actor and calls Go to Item.
 		std::atomic<bool> m_goEnabled{ true };
 		std::atomic<bool> m_goRequested{ false };
-		char              m_goKeyName[64] = {};   // as registered; the loader unregisters by it
+		char              m_goKeyName[64] = {}; // as registered; the loader unregisters by it
 
 		// Tick only: the places WAILA handed to Go to Item, kept to close them when
 		// the switch or their card's feature goes off. Not a table of what is
@@ -105,12 +113,12 @@ namespace Waila::UI
 		struct GoPlace
 		{
 			uint64_t key;
-			Target   kind;           // the card it started from
-			double   x, y, z;        // the building's position, to not mark it twice
-			int32_t  actorIndex;     // a rail has no position of its own: it is told apart by this
+			Target   kind;       // the card it started from
+			double   x, y, z;    // the building's position, to not mark it twice
+			int32_t  actorIndex; // a rail has no position of its own: it is told apart by this
 		};
 		static constexpr size_t kMaxGoPlaces = 16;
-		std::vector<GoPlace> m_goPlaces;
+		std::vector<GoPlace>    m_goPlaces;
 
 		// Built by Tick (game thread), consumed by RenderWidget (render thread).
 		// The model holds no engine pointers, so the render side never touches a

@@ -10,7 +10,10 @@
 // Global plugin self pointer — stable for the plugin's lifetime, retained from PluginInit
 static IPluginSelf* g_self = nullptr;
 
-IPluginSelf* GetSelf() { return g_self; }
+IPluginSelf* GetSelf()
+{
+	return g_self;
+}
 
 // Plugin metadata
 #ifndef MODLOADER_BUILD_TAG
@@ -18,19 +21,16 @@ IPluginSelf* GetSelf() { return g_self; }
 #endif
 
 // The loader refuses a migrated plugin that names no game build, on every build.
-static_assert(PLUGIN_GAME_BUILT_CL != 0,
-	"No game build: use Game-SDK headers with build_cl.txt, or pass /p:PluginGameBuiltCL=<CL>");
+static_assert(PLUGIN_GAME_BUILT_CL != 0, "No game build: use Game-SDK headers with build_cl.txt, or pass /p:PluginGameBuiltCL=<CL>");
 
-static PluginInfo s_pluginInfo = {
-	"Waila",
-	MODLOADER_BUILD_TAG,
-	"AlienX",
-	"Minecraft style What Am I Looking At?",
-	PLUGIN_DECLARED_INTERFACE,
-	PLUGIN_TARGET_CLIENT,
-	PLUGIN_GAME_BUILT_CL,
-	PLUGIN_MAP_MIGRATED
-};
+static PluginInfo s_pluginInfo = { "Waila",
+                                   MODLOADER_BUILD_TAG,
+                                   "AlienX",
+                                   "Minecraft style What Am I Looking At?",
+                                   PLUGIN_DECLARED_INTERFACE,
+                                   PLUGIN_TARGET_CLIENT,
+                                   PLUGIN_GAME_BUILT_CL,
+                                   PLUGIN_MAP_MIGRATED };
 
 // Global UI manager instance
 static Waila::UI::WailaUIManager* g_uiManager = nullptr;
@@ -55,16 +55,14 @@ static void Activate()
 static void OnWorldBeginPlay(SDK::UWorld* world, const char* worldName)
 {
 	LOG_DEBUG("OnWorldBeginPlay: world=%p name=%s", world, worldName ? worldName : "(null)");
-	if (worldName && _stricmp(worldName, "ChimeraMain") == 0)
-		Activate();
+	if (worldName && _stricmp(worldName, "ChimeraMain") == 0) Activate();
 }
 
 // Hot-reload: the world began before we registered for it. The loader calls this
 // on the first tick after we register if ChimeraMain is already running.
 static void OnUIStateChanged(uint64_t /*oldState*/, uint64_t newState, void* /*userData*/)
 {
-	if ((newState & PLUGIN_UI_IN_GAMEPLAY) && !g_isActive)
-		Activate();
+	if ((newState & PLUGIN_UI_IN_GAMEPLAY) && !g_isActive) Activate();
 }
 
 static void OnWorldEndPlay(SDK::UWorld* world, const char* worldName)
@@ -80,7 +78,8 @@ static void OnWorldEndPlay(SDK::UWorld* world, const char* worldName)
 	LOG_DEBUG("OnWorldEndPlay: done");
 }
 
-extern "C" {
+extern "C"
+{
 
 	__declspec(dllexport) PluginInfo* GetPluginInfo()
 	{
@@ -208,7 +207,7 @@ extern "C" {
 		}
 
 		g_isActive = false;
-		g_self = nullptr;
+		g_self     = nullptr;
 		LOG_DEBUG("PluginShutdown: plugin self cleared");
 	}
 

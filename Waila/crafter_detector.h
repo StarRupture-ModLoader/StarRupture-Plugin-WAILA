@@ -5,7 +5,14 @@
 #include <vector>
 
 // Forward declare to avoid pulling in heavy SDK headers in this header
-namespace SDK { class AActor; class UClass; class UAuItemRecipeData; class UAuItemDataBase; class UCrBuildingData; }
+namespace SDK
+{
+	class AActor;
+	class UClass;
+	class UAuItemRecipeData;
+	class UAuItemDataBase;
+	class UCrBuildingData;
+}
 
 namespace Waila
 {
@@ -18,10 +25,10 @@ namespace Waila
 		SDK::UClass*          itemClass = nullptr;
 		SDK::UAuItemDataBase* itemData  = nullptr;
 		std::string           displayName;
-		int32_t               need = 0;
-		int32_t               have = -1;   // -1 when the input store could not be read
-		float                 perMin = -1.0f;   // items taken a minute at the crafter's speed; -1 when unknown
-			float                 arrivalPerMin = -1.0f;   // items a minute seen arriving in the input store lately; -1 until measured
+		int32_t               need          = 0;
+		int32_t               have          = -1;    // -1 when the input store could not be read
+		float                 perMin        = -1.0f; // items taken a minute at the crafter's speed; -1 when unknown
+		float                 arrivalPerMin = -1.0f; // items a minute seen arriving in the input store lately; -1 until measured
 
 		bool IsValid() const { return itemClass != nullptr || itemData != nullptr; }
 	};
@@ -32,20 +39,20 @@ namespace Waila
 
 	struct CrafterInfo
 	{
-		std::string crafterName;             // Actor display name (internal, not shown in UI)
-		std::string crafterClass;            // Localized building name (e.g. "Furnace")
-		std::string buildingDesc;            // Localized building description
-		std::string currentRecipe;           // UniqueItemName of first queued recipe, or "(idle)"
-		std::string currentRecipeDisplayName;// Localized item display name
-		float craftingProgress = 0.f;        // 0.0 - 1.0
-		float craftingSpeed = 1.f;           // CraftingSettings.CraftingSpeed multiplier
-		float recipeBuildTime = 0.f;         // UAuItemRecipeData::BuildTime in seconds
-		int32_t recipeOutputCount = 1;       // Items produced per cycle
-		float   outputPerMin = -1.f;         // output items a minute at the live speed; -1 when unknown
-		int32_t craftingMultiplier = 1;      // FCrCraftingFragment::CraftingMultiplier
-		bool    bMissingItems = false;       // FCrCraftingFragment::bIsMissingItems
-		bool    bOutputFull   = false;       // FCrCraftingFragment::bOutputFull
-		bool    bNoPower      = false;       // the building reports ECrBuildingState::NoElectricity
+		std::string crafterName;                // Actor display name (internal, not shown in UI)
+		std::string crafterClass;               // Localized building name (e.g. "Furnace")
+		std::string buildingDesc;               // Localized building description
+		std::string currentRecipe;              // UniqueItemName of first queued recipe, or "(idle)"
+		std::string currentRecipeDisplayName;   // Localized item display name
+		float       craftingProgress   = 0.f;   // 0.0 - 1.0
+		float       craftingSpeed      = 1.f;   // CraftingSettings.CraftingSpeed multiplier
+		float       recipeBuildTime    = 0.f;   // UAuItemRecipeData::BuildTime in seconds
+		int32_t     recipeOutputCount  = 1;     // Items produced per cycle
+		float       outputPerMin       = -1.f;  // output items a minute at the live speed; -1 when unknown
+		int32_t     craftingMultiplier = 1;     // FCrCraftingFragment::CraftingMultiplier
+		bool        bMissingItems      = false; // FCrCraftingFragment::bIsMissingItems
+		bool        bOutputFull        = false; // FCrCraftingFragment::bOutputFull
+		bool        bNoPower           = false; // the building reports ECrBuildingState::NoElectricity
 
 		// Recipe inputs and output, in the order the recipe declares them.
 		// Empty while the crafter is idle.
@@ -54,12 +61,9 @@ namespace Waila
 
 		// Building definition the icon in the ring centre comes from. Null when
 		// PlacementData is missing or is not a building definition.
-		SDK::UCrBuildingData*   buildingData  = nullptr;
+		SDK::UCrBuildingData* buildingData = nullptr;
 
-		bool IsValid() const
-		{
-			return !crafterName.empty();
-		}
+		bool IsValid() const { return !crafterName.empty(); }
 	};
 
 	class CrafterDetector

@@ -5,7 +5,13 @@
 #include <cstdint>
 
 // Forward declare to avoid pulling in heavy SDK headers in this header
-namespace SDK { class AActor; class UAuItemDataBase; class UCrBuildingData; struct FCrItemsStorageContainer; }
+namespace SDK
+{
+	class AActor;
+	class UAuItemDataBase;
+	class UCrBuildingData;
+	struct FCrItemsStorageContainer;
+}
 
 namespace Waila
 {
@@ -22,23 +28,19 @@ namespace Waila
 	// Sums the occupied slots of a storage container per item type, in the order
 	// the types first appear, and counts the slots. Both are added to what the
 	// caller passes in.
-	void ReadStoredItems(const SDK::FCrItemsStorageContainer* container,
-	                     std::vector<StoredItemEntry>& items, int32_t& usedSlots);
+	void ReadStoredItems(const SDK::FCrItemsStorageContainer* container, std::vector<StoredItemEntry>& items, int32_t& usedSlots);
 
 	struct StorageInfo
 	{
-		std::string buildingName;   // Localized name from PlacementData
-		std::string buildingDesc;   // Localized description from PlacementData
-		int32_t     maxCapacity = 0; // ItemStorage->GridColumns * GridRows
-		int32_t     usedSlots   = 0; // Non-empty, non-disabled slots
+		std::string                  buildingName;    // Localized name from PlacementData
+		std::string                  buildingDesc;    // Localized description from PlacementData
+		int32_t                      maxCapacity = 0; // ItemStorage->GridColumns * GridRows
+		int32_t                      usedSlots   = 0; // Non-empty, non-disabled slots
 		std::vector<StoredItemEntry> storedItems;
 
 		SDK::UCrBuildingData* buildingData = nullptr;
 
-		bool IsValid() const
-		{
-			return !buildingName.empty();
-		}
+		bool IsValid() const { return !buildingName.empty(); }
 	};
 
 	class StorageDetector

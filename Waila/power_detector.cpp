@@ -10,16 +10,14 @@ namespace Waila
 {
 	bool PowerDetector::IsGenerator(AActor* actor)
 	{
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ACrSolarPanel::StaticClass());
 	}
 
 	bool PowerDetector::GetPowerInfo(AActor* actor, PowerInfo& outInfo)
 	{
-		if (!IsGenerator(actor))
-			return false;
+		if (!IsGenerator(actor)) return false;
 
 		ACrBuildingActorBase* building = static_cast<ACrBuildingActorBase*>(actor);
 
@@ -33,11 +31,11 @@ namespace Waila
 			outInfo.buildingDesc = "";
 		}
 
-		outInfo.buildingPower          = building->GetBuildingPower();
-		outInfo.gridAddPower           = building->GetGridAddPower();
-		outInfo.gridRemovePower        = building->GetGridRemovePower();
-		outInfo.gridTotalPower         = building->GetGridPower();
-		outInfo.gridConnectionStatus   = static_cast<uint8_t>(building->GetGridConnectionStatus());
+		outInfo.buildingPower        = building->GetBuildingPower();
+		outInfo.gridAddPower         = building->GetGridAddPower();
+		outInfo.gridRemovePower      = building->GetGridRemovePower();
+		outInfo.gridTotalPower       = building->GetGridPower();
+		outInfo.gridConnectionStatus = static_cast<uint8_t>(building->GetGridConnectionStatus());
 
 		return true;
 	}

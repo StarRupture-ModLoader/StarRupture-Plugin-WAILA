@@ -14,12 +14,10 @@ namespace Waila::Core
 	APawn* WailaRaycastSystem::GetLocalPlayer() const
 	{
 		UWorld* world = PluginSdkRuntime::GetWorld();
-		if (!world || !UKismetSystemLibrary::IsValid(world) || !world->GameState)
-			return nullptr;
+		if (!world || !UKismetSystemLibrary::IsValid(world) || !world->GameState) return nullptr;
 
 		APlayerController* pc = UGameplayStatics::GetPlayerController(world, 0);
-		if (!pc)
-			return nullptr;
+		if (!pc) return nullptr;
 
 		if (!pc->Pawn)
 		{
@@ -48,11 +46,10 @@ namespace Waila::Core
 		ignoreActors.Add(actor);
 
 		// Also add all parent actors in the hierarchy
-		for (AActor* a = actor; a; )
+		for (AActor* a = actor; a;)
 		{
 			AActor* parent = a->GetAttachParentActor();
-			if (!parent)
-				parent = a->GetOwner();
+			if (!parent) parent = a->GetOwner();
 
 			if (parent && parent != a)
 			{
@@ -79,8 +76,7 @@ namespace Waila::Core
 
 		// Obtain world and pawn once — both can become null during a map transition
 		UWorld* world = PluginSdkRuntime::GetWorld();
-		if (!world)
-			return false;
+		if (!world) return false;
 
 		APawn* localPawn = GetLocalPlayer();
 		if (!localPawn)
@@ -93,99 +89,85 @@ namespace Waila::Core
 		// building drone's camera. Max Distance still counts from what the camera
 		// looks through (the drone, or the player's eyes), so pulling the camera
 		// back does not shorten the reach. On foot both points are the same.
-		APlayerController* pc = UGameplayStatics::GetPlayerController(world, 0);
-		AActor* viewTarget = pc ? pc->GetViewTarget() : nullptr;
-		if (!viewTarget || !UKismetSystemLibrary::IsValid(viewTarget))
-			viewTarget = localPawn;
+		APlayerController* pc         = UGameplayStatics::GetPlayerController(world, 0);
+		AActor*            viewTarget = pc ? pc->GetViewTarget() : nullptr;
+		if (!viewTarget || !UKismetSystemLibrary::IsValid(viewTarget)) viewTarget = localPawn;
 
-		FVector eyeLocation;
+		FVector  eyeLocation;
 		FRotator eyeRotation;
 		viewTarget->GetActorEyesViewPoint(&eyeLocation, &eyeRotation);
 
-		FVector cameraLocation = eyeLocation;
+		FVector  cameraLocation = eyeLocation;
 		FRotator cameraRotation = eyeRotation;
-		if (pc)
-			pc->GetPlayerViewPoint(&cameraLocation, &cameraRotation);
+		if (pc) pc->GetPlayerViewPoint(&cameraLocation, &cameraRotation);
 
-		FVector direction = UKismetMathLibrary::GetForwardVector(cameraRotation);
-		const double reach = static_cast<double>(maxDistance) + UKismetMathLibrary::Vector_Distance(cameraLocation, eyeLocation);
+		FVector      direction = UKismetMathLibrary::GetForwardVector(cameraRotation);
+		const double reach     = static_cast<double>(maxDistance) + UKismetMathLibrary::Vector_Distance(cameraLocation, eyeLocation);
 
 		// Push the ray origin slightly forward so it never starts inside the player's own geometry.
 		// The ignore-actor list covers most cases but some attached components still block at the
 		// exact eye position; 80 units is well past the player capsule radius and imperceptible to aim.
-		constexpr double kStartOffset = 80.0;
-		FVector startLocation = cameraLocation + direction * kStartOffset;
-		FVector endLocation = cameraLocation + direction * reach;
+		constexpr double kStartOffset  = 80.0;
+		FVector          startLocation = cameraLocation + direction * kStartOffset;
+		FVector          endLocation   = cameraLocation + direction * reach;
 
 		// Build ignore list — exclude the local player pawn, the actor the camera
 		// follows, and their hierarchies
 		// The SDK's TArray::Add only fills existing slack, so the list needs its
 		// own buffer: on an empty TArray every Add fails and nothing is ignored.
-		constexpr int32 kMaxIgnoredActors = 64;
+		constexpr int32          kMaxIgnoredActors = 64;
 		TAllocatedArray<AActor*> ignoreActors(kMaxIgnoredActors);
 		IgnoreWithHierarchy(localPawn, ignoreActors);
-		if (viewTarget != localPawn)
-			IgnoreWithHierarchy(viewTarget, ignoreActors);
+		if (viewTarget != localPawn) IgnoreWithHierarchy(viewTarget, ignoreActors);
 
-		FHitResult hitResult;
+		FHitResult   hitResult;
 		FLinearColor noColor = { 0.f, 0.f, 0.f, 0.f };
 
 		// A drone riding a rail is not what the player aims at: when the trace lands
 		// on one, ignore it and trace again, so the hit falls on the rail behind it.
 		// The bound only guards a rail with a queue of drones in front of the camera.
 		constexpr int kMaxDroneRetraces = 8;
-		bool bHit = false;
+		bool          bHit              = false;
 		for (int attempt = 0; attempt <= kMaxDroneRetraces; ++attempt)
 		{
 			hitResult = {};
-			bHit = UKismetSystemLibrary::LineTraceSingle(
-				world,
-				startLocation,
-				endLocation,
-				ETraceTypeQuery::TraceTypeQuery1,  // Visibility channel
-				false,                              // bTraceComplex
-				ignoreActors,
-				EDrawDebugTrace::None,
-				&hitResult,
-				true,                              // bIgnoreSelf
-				noColor,
-				noColor,
-				0.f                                // DrawTime
+			bHit      = UKismetSystemLibrary::LineTraceSingle(world, startLocation, endLocation,
+			                                                  ETraceTypeQuery::TraceTypeQuery1, // Visibility channel
+			                                                  false,                            // bTraceComplex
+			                                                  ignoreActors, EDrawDebugTrace::None, &hitResult,
+			                                                  true, // bIgnoreSelf
+			                                                  noColor, noColor,
+			                                                  0.f // DrawTime
 			);
-			if (!bHit)
-				break;
+			if (!bHit) break;
 
-			UPrimitiveComponent* hitComp = hitResult.Component.Get();
-			AActor* hitOwner = hitComp ? hitComp->GetOwner() : nullptr;
-			if (!hitOwner || !UKismetSystemLibrary::IsValid(hitOwner) || !hitOwner->IsA(ACrDroneBase::StaticClass()))
-				break;
+			UPrimitiveComponent* hitComp  = hitResult.Component.Get();
+			AActor*              hitOwner = hitComp ? hitComp->GetOwner() : nullptr;
+			if (!hitOwner || !UKismetSystemLibrary::IsValid(hitOwner) || !hitOwner->IsA(ACrDroneBase::StaticClass())) break;
 			ignoreActors.Add(hitOwner);
-			if (attempt == kMaxDroneRetraces)
-				bHit = false;   // still a drone after the last retrace: no target rather than a drone
+			if (attempt == kMaxDroneRetraces) bHit = false; // still a drone after the last retrace: no target rather than a drone
 		}
 
 		// Always expose the ray extents so callers can visualise even a no-hit trace
 		outHit.rayStart = startLocation;
 		outHit.rayEnd   = bHit ? hitResult.ImpactPoint : endLocation;
 
-		if (!bHit)
-			return false;
+		if (!bHit) return false;
 
 		// Get the actor from the hit component and validate it is still alive
-		AActor* hitActor = nullptr;
-		UPrimitiveComponent* comp = hitResult.Component.Get();
+		AActor*              hitActor = nullptr;
+		UPrimitiveComponent* comp     = hitResult.Component.Get();
 		if (comp)
 		{
 			AActor* owner = comp->GetOwner();
-			if (UKismetSystemLibrary::IsValid(owner))
-				hitActor = owner;
+			if (UKismetSystemLibrary::IsValid(owner)) hitActor = owner;
 		}
 
 		// Log everything about the hit so unexpected geometry can be identified and filtered
 		{
-			std::string actorName  = hitActor ? UKismetSystemLibrary::GetObjectName(hitActor).ToString()  : "(null actor)";
-			std::string compName   = comp     ? UKismetSystemLibrary::GetObjectName(comp).ToString()      : "(null comp)";
-			std::string boneName   = hitResult.BoneName.ToString();
+			std::string actorName = hitActor ? UKismetSystemLibrary::GetObjectName(hitActor).ToString() : "(null actor)";
+			std::string compName  = comp ? UKismetSystemLibrary::GetObjectName(comp).ToString() : "(null comp)";
+			std::string boneName  = hitResult.BoneName.ToString();
 			//LOG_TRACE("Raycast hit | actor=\"%s\" comp=\"%s\" bone=\"%s\" dist=%.1f", actorName.c_str(), compName.c_str(), boneName.c_str(), hitResult.Distance);
 		}
 

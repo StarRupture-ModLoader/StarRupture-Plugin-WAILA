@@ -19,8 +19,7 @@ namespace Waila
 		// Disable cooler detection for now, it doesnt work as expected.
 		return false;
 
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ABP_CoolerPassive_C::StaticClass());
 	}
@@ -28,10 +27,9 @@ namespace Waila
 
 	bool CoolerPassiveDetector::GetCoolerPassiveInfo(AActor* actor, CoolerPassiveInfo& outInfo)
 	{
-		if (!IsCoolerPassive(actor))
-			return false;
+		if (!IsCoolerPassive(actor)) return false;
 
-		ABP_CoolerPassive_C* cooler = static_cast<ABP_CoolerPassive_C*>(actor);
+		ABP_CoolerPassive_C*  cooler   = static_cast<ABP_CoolerPassive_C*>(actor);
 		ACrBuildingActorBase* building = static_cast<ACrBuildingActorBase*>(actor);
 
 		UCrBuildingData* buildingData = Fields::BuildingDataOf(building);
@@ -48,8 +46,8 @@ namespace Waila
 
 		// The Blueprint class's own component pointer, found by name; the sockets are
 		// the component's, which is an SDK class.
-		UAuActorPlacementSocketsComponent** socketsAt = Fields::PassiveCoolerSockets.In(Fields::ObjectProperties(), cooler);
-		UAuActorPlacementSocketsComponent* socketsComponent = socketsAt ? *socketsAt : nullptr;
+		UAuActorPlacementSocketsComponent** socketsAt        = Fields::PassiveCoolerSockets.In(Fields::ObjectProperties(), cooler);
+		UAuActorPlacementSocketsComponent*  socketsComponent = socketsAt ? *socketsAt : nullptr;
 		if (socketsComponent && UKismetSystemLibrary::IsValid(socketsComponent))
 			Fields::CountSockets(socketsComponent, outInfo.totalSockets, outInfo.connectedSockets);
 

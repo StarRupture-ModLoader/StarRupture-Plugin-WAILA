@@ -29,40 +29,34 @@ namespace Waila
 			entry.need      = count;
 			entry.itemData  = Fields::ItemDefaultsOf(itemClass);
 
-			if (entry.itemData)
-				entry.displayName = Fields::DisplayNameOf(entry.itemData);
+			if (entry.itemData) entry.displayName = Fields::DisplayNameOf(entry.itemData);
 		}
 
 		// Counts what is actually sitting in the crafter's input store, keyed by
 		// the item's unique name so ingredients can be matched against it.
 		// Returns false when the store could not be read, which is the difference
 		// between "0 of these" and "we don't know".
-		bool ReadInputStock(ACrBuildingActorBase* building,
-		                    std::unordered_map<std::string, int32_t>& outStock)
+		bool ReadInputStock(ACrBuildingActorBase* building, std::unordered_map<std::string, int32_t>& outStock)
 		{
-			UCrBuildingItemStorageComponent* inStorage = Fields::ValueOr<UCrBuildingItemStorageComponent*>(Fields::InItemStorage, building, nullptr);
-			if (!inStorage)
-				return false;
+			UCrBuildingItemStorageComponent* inStorage =
+				Fields::ValueOr<UCrBuildingItemStorageComponent*>(Fields::InItemStorage, building, nullptr);
+			if (!inStorage) return false;
 
 			auto fnGetContainer = Waila::Functions::GetStoredItemsContainerInternal();
-			if (!fnGetContainer)
-				return false;
+			if (!fnGetContainer) return false;
 
 			UWorld* world = PluginSdkRuntime::GetWorld();
-			if (!world)
-				return false;
+			if (!world) return false;
 
 			FCrItemsStorageContainer* container = fnGetContainer(inStorage, world);
-			if (!container)
-				return false;
+			if (!container) return false;
 
 			std::vector<StoredItemEntry> stored;
-			int32_t usedSlots = 0;
+			int32_t                      usedSlots = 0;
 			ReadStoredItems(container, stored, usedSlots);
 			for (const StoredItemEntry& entry : stored)
 			{
-				if (entry.itemData)
-					outStock[entry.uniqueName] += entry.count;
+				if (entry.itemData) outStock[entry.uniqueName] += entry.count;
 			}
 
 			return true;
@@ -90,12 +84,11 @@ namespace Waila
 
 			void Sample(const std::string& key, const std::vector<RecipeItemEntry>& inputs, Clock::time_point now)
 			{
-				const bool known = std::all_of(inputs.begin(), inputs.end(),
-					[](const RecipeItemEntry& e) { return e.have >= 0; });
+				const bool known = std::all_of(inputs.begin(), inputs.end(), [](const RecipeItemEntry& e) { return e.have >= 0; });
 
 				if (!known || key != m_key || inputs.size() != m_prev.size() || now - m_last > kGap)
 				{
-					m_key = known ? key : std::string();
+					m_key   = known ? key : std::string();
 					m_start = now;
 					m_prev.assign(inputs.size(), 0);
 					m_events.assign(inputs.size(), {});
@@ -107,8 +100,7 @@ namespace Waila
 
 				for (size_t i = 0; i < inputs.size(); ++i)
 				{
-					if (inputs[i].have > m_prev[i])
-						m_events[i].push_back({ now, inputs[i].have - m_prev[i] });
+					if (inputs[i].have > m_prev[i]) m_events[i].push_back({ now, inputs[i].have - m_prev[i] });
 					m_prev[i] = inputs[i].have;
 
 					while (!m_events[i].empty() && now - m_events[i].front().first > kSpan)
@@ -120,11 +112,11 @@ namespace Waila
 			// Items a minute that arrived at ingredient i; -1 while nothing is sampled.
 			float PerMin(size_t i, Clock::time_point now) const
 			{
-				if (m_key.empty() || i >= m_events.size())
-					return -1.0f;
+				if (m_key.empty() || i >= m_events.size()) return -1.0f;
 
-				const float spanSec = std::chrono::duration<float>(
-					(std::min)((std::max)(now - m_start, Clock::duration(kSettle)), Clock::duration(kSpan))).count();
+				const float spanSec =
+					std::chrono::duration<float>((std::min)((std::max)(now - m_start, Clock::duration(kSettle)), Clock::duration(kSpan)))
+						.count();
 
 				int32_t arrived = 0;
 				for (const auto& e : m_events[i])
@@ -134,10 +126,10 @@ namespace Waila
 			}
 
 		private:
-			std::string                                                  m_key;
-			Clock::time_point                                            m_start{};
-			Clock::time_point                                            m_last{};
-			std::vector<int32_t>                                         m_prev;
+			std::string                                                    m_key;
+			Clock::time_point                                              m_start{};
+			Clock::time_point                                              m_last{};
+			std::vector<int32_t>                                           m_prev;
 			std::vector<std::deque<std::pair<Clock::time_point, int32_t>>> m_events;
 		};
 
@@ -147,8 +139,7 @@ namespace Waila
 	bool CountRate(UAuItemRecipeData* recipe, int32_t count, float speed, float& outRate)
 	{
 		const float buildTime = Fields::ValueOr<float>(Fields::RecipeBuildTime, recipe);
-		if (count <= 0 || buildTime <= 0.0f || !(speed > 0.0f) || !std::isfinite(speed))
-			return false;
+		if (count <= 0 || buildTime <= 0.0f || !(speed > 0.0f) || !std::isfinite(speed)) return false;
 
 		outRate = static_cast<float>(count) / buildTime * speed * 60.0f;
 		return true;
@@ -156,8 +147,7 @@ namespace Waila
 
 	bool CrafterDetector::IsCrafter(AActor* actor)
 	{
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ACrCrafter::StaticClass());
 	}
@@ -174,8 +164,8 @@ namespace Waila
 		outInfo.crafterName = actor->GetName();
 
 		// Resolve localized building name from PlacementData if available
-		ACrBuildingActorBase* building = static_cast<ACrBuildingActorBase*>(actor);
-		UCrBuildingData* buildingData = Fields::BuildingDataOf(building);
+		ACrBuildingActorBase* building     = static_cast<ACrBuildingActorBase*>(actor);
+		UCrBuildingData*      buildingData = Fields::BuildingDataOf(building);
 
 		outInfo.buildingData = buildingData;
 
@@ -197,8 +187,8 @@ namespace Waila
 		// Recipe — read the first queued item from the CraftComponent
 		outInfo.currentRecipe = "(idle)";
 
-		UCrCraftingComponent* comp = Fields::ValueOr<UCrCraftingComponent*>(Fields::CraftComponent, crafter, nullptr);
-		UAuItemRecipeData* activeRecipe = nullptr;
+		UCrCraftingComponent* comp         = Fields::ValueOr<UCrCraftingComponent*>(Fields::CraftComponent, crafter, nullptr);
+		UAuItemRecipeData*    activeRecipe = nullptr;
 
 		if (comp)
 		{
@@ -206,12 +196,12 @@ namespace Waila
 
 			if (first.recipe)
 			{
-				outInfo.recipeBuildTime = Fields::ValueOr<float>(Fields::RecipeBuildTime, first.recipe);
+				outInfo.recipeBuildTime   = Fields::ValueOr<float>(Fields::RecipeBuildTime, first.recipe);
 				outInfo.recipeOutputCount = first.outputCount > 0 ? first.outputCount : Fields::RecipeOutputCount(first.recipe);
 				UAuItemDataBase* itemData = first.recipe->GetItemDataBase();
 				if (itemData)
 				{
-					outInfo.currentRecipe = Fields::UniqueNameOf(itemData);
+					outInfo.currentRecipe            = Fields::UniqueNameOf(itemData);
 					outInfo.currentRecipeDisplayName = Fields::DisplayNameOf(itemData);
 				}
 
@@ -219,25 +209,24 @@ namespace Waila
 				// own input store, so a starved machine can be spotted without
 				// opening it.
 				UAuItemRecipeData* recipe = first.recipe;
-				activeRecipe = recipe;
+				activeRecipe              = recipe;
 
 				std::unordered_map<std::string, int32_t> stock;
-				const bool stockKnown = ReadInputStock(building, stock);
+				const bool                               stockKnown = ReadInputStock(building, stock);
 
 				const Fields::StructArray needed(Fields::NeededResources.In(recipe), Fields::RecipeOrderSize);
 				outInfo.recipeInputs.reserve(static_cast<size_t>(needed.Num()));
 
 				for (int32_t i = 0; i < needed.Num(); ++i)
 				{
-					const uint8_t* order = needed.At(i);
+					const uint8_t*  order = needed.At(i);
 					RecipeItemEntry entry;
 					FillEntry(entry, Fields::OrderItemClass(order), Fields::ValueOr<int32_t>(Fields::OrderCount, order));
-					if (!entry.IsValid())
-						continue;
+					if (!entry.IsValid()) continue;
 
 					if (stockKnown && entry.itemData)
 					{
-						auto it = stock.find(Fields::UniqueNameOf(entry.itemData));
+						auto it    = stock.find(Fields::UniqueNameOf(entry.itemData));
 						entry.have = it != stock.end() ? it->second : 0;
 					}
 
@@ -262,8 +251,7 @@ namespace Waila
 					// The live speed, as the rail card takes it; the settings value
 					// above stands in when the fragment can't be read.
 					const float liveSpeed = Fields::ValueOr<float>(Fields::FragSpeed, frag);
-					if (liveSpeed > 0.0f)
-						outInfo.craftingSpeed = liveSpeed;
+					if (liveSpeed > 0.0f) outInfo.craftingSpeed = liveSpeed;
 				}
 			}
 		}
@@ -276,8 +264,7 @@ namespace Waila
 		for (RecipeItemEntry& entry : outInfo.recipeInputs)
 		{
 			float rate = 0.0f;
-			if (activeRecipe && CountRate(activeRecipe, entry.need, outInfo.craftingSpeed, rate))
-				entry.perMin = rate;
+			if (activeRecipe && CountRate(activeRecipe, entry.need, outInfo.craftingSpeed, rate)) entry.perMin = rate;
 		}
 
 		// Game thread only: this runs from the tick, and the card is built from

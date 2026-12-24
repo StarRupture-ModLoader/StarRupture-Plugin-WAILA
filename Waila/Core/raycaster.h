@@ -3,7 +3,12 @@
 #include "Engine_structs.hpp"
 
 // Forward declarations
-namespace SDK { class AActor; class APawn; struct FRotator; }
+namespace SDK
+{
+	class AActor;
+	class APawn;
+	struct FRotator;
+}
 
 namespace Waila::Core
 {
@@ -12,10 +17,10 @@ namespace Waila::Core
 		SDK::AActor* actor = nullptr;
 		SDK::FVector location;
 		SDK::FVector normal;
-		SDK::FVector rayStart;   // world-space origin of the trace
-		SDK::FVector rayEnd;     // world-space end of the trace (max range or impact point)
-		float distance = 0.0f;
-		bool hit = false;
+		SDK::FVector rayStart; // world-space origin of the trace
+		SDK::FVector rayEnd;   // world-space end of the trace (max range or impact point)
+		float        distance = 0.0f;
+		bool         hit      = false;
 	};
 
 	class WailaRaycastSystem
@@ -27,7 +32,7 @@ namespace Waila::Core
 
 	private:
 		SDK::APawn* GetLocalPlayer() const;
-		bool GetPlayerEyeData(SDK::FVector& outLocation, SDK::FRotator& outRotation) const;
+		bool        GetPlayerEyeData(SDK::FVector& outLocation, SDK::FRotator& outRotation) const;
 		static void IgnoreWithHierarchy(SDK::AActor* actor, SDK::TArray<SDK::AActor*>& ignoreActors);
 	};
 }

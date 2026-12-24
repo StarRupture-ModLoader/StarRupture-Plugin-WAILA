@@ -26,12 +26,12 @@ namespace Waila::UI
 	// stack sitting in a container.
 	struct FlowSlot
 	{
-		PluginImageId       icon = 0;
-		std::string         label;
-		Health              tone = Health::Idle;
-		bool                dim  = false;   // input the machine is short of
-		std::string         rate;           // "N/min" needed at full speed, drawn above the tile; empty for none
-		std::string         shortage;       // "short N/min", drawn under the tile; empty when nothing is missing
+		PluginImageId icon = 0;
+		std::string   label;
+		Health        tone = Health::Idle;
+		bool          dim  = false; // input the machine is short of
+		std::string   rate;         // "N/min" needed at full speed, drawn above the tile; empty for none
+		std::string   shortage;     // "short N/min", drawn under the tile; empty when nothing is missing
 	};
 
 	// A figure with a short caption, used by buildings that have no recipe to draw.
@@ -47,7 +47,12 @@ namespace Waila::UI
 	struct RateRow
 	{
 		// What stands in the icon column in front of the text.
-		enum class Lead : uint8_t { Icon, Bullet, None };
+		enum class Lead : uint8_t
+		{
+			Icon,
+			Bullet,
+			None
+		};
 
 		// A stretch of `name` drawn in a health colour instead of the plain one:
 		// byte offsets, end exclusive.
@@ -58,11 +63,11 @@ namespace Waila::UI
 			Health tone  = Health::Idle;
 		};
 
-		PluginImageId       icon = 0;
-		std::string         name;
-		bool                wrap = false;   // a long line continues on the next one instead of being cut
-		Lead                lead = Lead::Icon;
-		std::vector<Span>   spans;          // coloured stretches of `name`, in order
+		PluginImageId     icon = 0;
+		std::string       name;
+		bool              wrap = false; // a long line continues on the next one instead of being cut
+		Lead              lead = Lead::Icon;
+		std::vector<Span> spans; // coloured stretches of `name`, in order
 	};
 
 	// Everything the card needs for one frame, with every engine pointer already
@@ -78,17 +83,17 @@ namespace Waila::UI
 
 		PluginImageId buildingIcon = 0;
 
-		std::string title;        // building name
-		std::string titleNote;    // muted, right after the title
-		std::string chip;         // left chip — speed multiplier and the like
-		std::string statusText;   // right chip
-		Health      status = Health::Idle;   // colours the right chip and its dot
+		std::string title;                 // building name
+		std::string titleNote;             // muted, right after the title
+		std::string chip;                  // left chip — speed multiplier and the like
+		std::string statusText;            // right chip
+		Health      status = Health::Idle; // colours the right chip and its dot
 
 		float progress      = 0.0f;
 		bool  progressValid = false;
 
 		// Flow body — inputs, the building in its ring, then the product.
-		bool                  hasFlow   = false;
+		bool                  hasFlow = false;
 		std::vector<FlowSlot> inputs;
 		bool                  hasOutput = false;
 		FlowSlot              output;
@@ -99,19 +104,19 @@ namespace Waila::UI
 		std::string           rateSub;       // "5.0s cycle"
 
 		// Stat body — for buildings with nothing to craft.
-		std::vector<FlowSlot> stock;      // every entry has an icon
-		int32_t               stockMore = 0;   // kinds held that didn't fit the grid
+		std::vector<FlowSlot> stock;         // every entry has an icon
+		int32_t               stockMore = 0; // kinds held that didn't fit the grid
 		std::vector<StatCell> stats;
 
 		// Rate body: what a drone rail's sources make. `ratesNote` stands in when
 		// there is nothing to list.
-		bool                  hasRates = false;
-		std::vector<RateRow>  rates;
-		std::string           ratesNote;
+		bool                 hasRates = false;
+		std::vector<RateRow> rates;
+		std::string          ratesNote;
 
 		std::string footLeft;
 		std::string footRight;
-		std::string description;   // only populated when enabled in config
+		std::string description; // only populated when enabled in config
 
 		void Clear() { *this = CardModel{}; }
 	};
@@ -123,13 +128,13 @@ namespace Waila::UI
 		// here would lag a live toggle by one edit.
 		void SetShowDescriptions(bool show);
 
-		void FromCrafter      (const Waila::CrafterInfo&       info, CardModel& out);
-		void FromStorage      (const Waila::StorageInfo&       info, CardModel& out);
-		void FromPower        (const Waila::PowerInfo&         info, CardModel& out);
-		void FromCoolerActive (const Waila::CoolerActiveInfo&  info, CardModel& out);
+		void FromCrafter(const Waila::CrafterInfo& info, CardModel& out);
+		void FromStorage(const Waila::StorageInfo& info, CardModel& out);
+		void FromPower(const Waila::PowerInfo& info, CardModel& out);
+		void FromCoolerActive(const Waila::CoolerActiveInfo& info, CardModel& out);
 		void FromCoolerPassive(const Waila::CoolerPassiveInfo& info, CardModel& out);
-		void FromCargoSender  (const Waila::CargoSenderInfo&   info, CardModel& out);
+		void FromCargoSender(const Waila::CargoSenderInfo& info, CardModel& out);
 		void FromCargoReceiver(const Waila::CargoReceiverInfo& info, CardModel& out);
-		void FromRail         (const Waila::RailInfo&          info, CardModel& out);
+		void FromRail(const Waila::RailInfo& info, CardModel& out);
 	}
 }

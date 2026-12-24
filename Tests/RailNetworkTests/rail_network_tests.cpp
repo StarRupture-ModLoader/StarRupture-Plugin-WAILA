@@ -40,7 +40,7 @@ namespace
 
 	std::set<size_t> ConsumersOf(const Scene& scene, size_t rail)
 	{
-		const Graph graph(scene);
+		const Graph     graph(scene);
 		const Consumers found = graph.FindConsumers(graph.Find(rail, 1024, 256), 1024, 256);
 		return { found.crafters.begin(), found.crafters.end() };
 	}
@@ -73,11 +73,13 @@ namespace
 	// far rail shows only its own crafter.
 	void TestLanesStaySeparate()
 	{
-		Scene scene;
+		Scene        scene;
 		const size_t a = AddBuilding(scene, { 0, 0, 0 }, true);
 		const size_t b = AddBuilding(scene, { 0, 1000, 0 }, true);
-		scene.AddPathPoint({ { "RailSocket", { 500, 0, 0 } },   { "Rail_0B", { 608, 0, 0 } },
-		                     { "Rail_1A", { 500, 20, 0 } },     { "Rail_1B", { 608, 20, 0 } } });
+		scene.AddPathPoint({ { "RailSocket", { 500, 0, 0 } },
+		                     { "Rail_0B", { 608, 0, 0 } },
+		                     { "Rail_1A", { 500, 20, 0 } },
+		                     { "Rail_1B", { 608, 20, 0 } } });
 		AddRail(scene, { 100, 0, 0 }, { 500, 0, 0 });
 		AddRail(scene, { 0, 900, 0 }, { 500, 20, 0 });
 		const size_t outA = AddRail(scene, { 608, 0, 0 }, { 2000, 0, 0 });
@@ -91,13 +93,13 @@ namespace
 	// crafter it feeds; storage passes its inputs through.
 	void TestJunctionStorageAndInputs()
 	{
-		Scene scene;
-		const size_t a       = AddBuilding(scene, { 0, 0, 0 }, true);
-		const size_t b       = AddBuilding(scene, { 0, 2000, 0 }, true);
-		AddBuilding(scene, { 3000, 1000, 0 }, false);   // storage
-		const size_t user    = AddBuilding(scene, { 6000, 1000, 0 }, true);
-		scene.AddPathPoint({ { "RailSocket0", { 1500, 946, 0 } }, { "RailSocket1", { 1500, 1054, 0 } },
-		                     { "RailSocket2", { 1554, 1000, 0 } } });
+		Scene        scene;
+		const size_t a = AddBuilding(scene, { 0, 0, 0 }, true);
+		const size_t b = AddBuilding(scene, { 0, 2000, 0 }, true);
+		AddBuilding(scene, { 3000, 1000, 0 }, false); // storage
+		const size_t user = AddBuilding(scene, { 6000, 1000, 0 }, true);
+		scene.AddPathPoint(
+			{ { "RailSocket0", { 1500, 946, 0 } }, { "RailSocket1", { 1500, 1054, 0 } }, { "RailSocket2", { 1554, 1000, 0 } } });
 		AddRail(scene, { 100, 0, 0 }, { 1500, 946, 0 });
 		AddRail(scene, { 0, 1900, 0 }, { 1500, 1054, 0 });
 		const size_t toStorage = AddRail(scene, { 1554, 1000, 0 }, { 2900, 1000, 0 });
@@ -115,20 +117,23 @@ namespace
 	// never storage and never the crafter its own end feeds.
 	void TestConsumersBranchOffTheLine()
 	{
-		Scene scene;
+		Scene        scene;
 		const size_t src     = AddBuilding(scene, { 0, 0, 0 }, true);
 		const size_t m       = AddBuilding(scene, { 1500, 5100, 0 }, true);
 		const size_t storage = AddBuilding(scene, { 1500, -5100, 0 }, false);
 		const size_t n       = AddBuilding(scene, { 3000, 5100, 0 }, true);
 		const size_t z       = AddBuilding(scene, { 5100, 0, 0 }, true);
-		(void)src; (void)storage; (void)z;
-		scene.AddPathPoint({ { "RailSocket0", { 1500, 0, 0 } }, { "RailSocket1", { 1554, 0, 0 } },
-		                     { "RailSocket2", { 1500, 80, 0 } }, { "RailSocket3", { 1500, -80, 0 } } });
-		scene.AddPathPoint({ { "RailSocket0", { 3000, 0, 0 } }, { "RailSocket1", { 3054, 0, 0 } },
-		                     { "RailSocket2", { 3000, 80, 0 } } });
-		const size_t first  = AddRail(scene, { 100, 0, 0 }, { 1500, 0, 0 });
-		const size_t main   = AddRail(scene, { 1554, 0, 0 }, { 3000, 0, 0 });
-		const size_t last   = AddRail(scene, { 3054, 0, 0 }, { 5000, 0, 0 });
+		(void)src;
+		(void)storage;
+		(void)z;
+		scene.AddPathPoint({ { "RailSocket0", { 1500, 0, 0 } },
+		                     { "RailSocket1", { 1554, 0, 0 } },
+		                     { "RailSocket2", { 1500, 80, 0 } },
+		                     { "RailSocket3", { 1500, -80, 0 } } });
+		scene.AddPathPoint({ { "RailSocket0", { 3000, 0, 0 } }, { "RailSocket1", { 3054, 0, 0 } }, { "RailSocket2", { 3000, 80, 0 } } });
+		const size_t first = AddRail(scene, { 100, 0, 0 }, { 1500, 0, 0 });
+		const size_t main  = AddRail(scene, { 1554, 0, 0 }, { 3000, 0, 0 });
+		const size_t last  = AddRail(scene, { 3054, 0, 0 }, { 5000, 0, 0 });
 		AddRail(scene, { 1500, 80, 0 }, { 1500, 5000, 0 });
 		AddRail(scene, { 1500, -80, 0 }, { 1500, -5000, 0 });
 		AddRail(scene, { 3000, 80, 0 }, { 3000, 5000, 0 });
@@ -146,8 +151,7 @@ namespace
 		AddBuilding(scene, { 0, 0, 0 }, true);
 		const size_t z = AddBuilding(scene, { 3000, 5100, 0 }, true);
 		(void)z;
-		scene.AddPathPoint({ { "RailSocket0", { 1500, 0, 0 } }, { "RailSocket1", { 1554, 0, 0 } },
-		                     { "RailSocket2", { 1500, 80, 0 } } });
+		scene.AddPathPoint({ { "RailSocket0", { 1500, 0, 0 } }, { "RailSocket1", { 1554, 0, 0 } }, { "RailSocket2", { 1500, 80, 0 } } });
 		AddRail(scene, { 100, 0, 0 }, { 1500, 0, 0 });
 		const size_t a = AddRail(scene, { 1554, 0, 0 }, { 3000, 5000, 0 });
 		const size_t b = AddRail(scene, { 1500, 80, 0 }, { 3000, 5000, 0 });
@@ -159,7 +163,7 @@ namespace
 	// Ends of a path point the game has not spawned join within kJoinTolerance.
 	void TestLooseEnds()
 	{
-		Scene scene;
+		Scene        scene;
 		const size_t a = AddBuilding(scene, { 0, 0, 0 }, true);
 		AddRail(scene, { 100, 0, 0 }, { 1000, 0, 0 });
 		const size_t near = AddRail(scene, { 1110, 0, 0 }, { 3000, 0, 0 });
@@ -199,9 +203,12 @@ namespace
 		crafter = AddBuilding(scene, { -223654, -53200, 4950 }, true);
 		if (loaded)
 		{
-			scene.AddPathPoint({ { "RailSocket", { -223254, -53200, 6146 } }, { "Rail_0B", { -223146, -53200, 6146 } },
-			                     { "Rail_1A",    { -223254, -53220, 6146 } }, { "Rail_1B", { -223146, -53220, 6146 } },
-			                     { "Rail_2A",    { -223254, -53180, 6146 } }, { "Rail_2B", { -223146, -53180, 6146 } } });
+			scene.AddPathPoint({ { "RailSocket", { -223254, -53200, 6146 } },
+			                     { "Rail_0B", { -223146, -53200, 6146 } },
+			                     { "Rail_1A", { -223254, -53220, 6146 } },
+			                     { "Rail_1B", { -223146, -53220, 6146 } },
+			                     { "Rail_2A", { -223254, -53180, 6146 } },
+			                     { "Rail_2B", { -223146, -53180, 6146 } } });
 		}
 		AddRail(scene, { -223854, -53200, 5726 }, { -223254, -53180, 6146 });
 		AddRail(scene, { -223654, -53200, 5050 }, { -223254, -53200, 6146 });
@@ -228,26 +235,24 @@ namespace
 
 	struct Fixture
 	{
-		Scene                              scene;
-		std::unordered_map<long, size_t>   rail;       // fixture id -> scene index
-		std::unordered_map<size_t, long>   buildingId; // scene index -> fixture id
+		Scene                                   scene;
+		std::unordered_map<long, size_t>        rail;       // fixture id -> scene index
+		std::unordered_map<size_t, long>        buildingId; // scene index -> fixture id
 		std::unordered_map<size_t, std::string> item;
 	};
 
 	bool Load(const std::string& path, Fixture& out)
 	{
 		std::ifstream in(path);
-		if (!in)
-			return false;
+		if (!in) return false;
 
 		std::string line;
 		while (std::getline(in, line))
 		{
 			std::istringstream s(line);
-			std::string kind, cls, item;
-			long id = 0;
-			if (!(s >> kind) || kind[0] == '#' || !(s >> id))
-				continue;
+			std::string        kind, cls, item;
+			long               id = 0;
+			if (!(s >> kind) || kind[0] == '#' || !(s >> id)) continue;
 
 			if (kind == "rail")
 			{
@@ -260,19 +265,18 @@ namespace
 			{
 				Building b;
 				s >> cls;
-				if (kind == "crafter")
-					s >> item;
+				if (kind == "crafter") s >> item;
 				s >> b.origin.x >> b.origin.y >> b.origin.z >> b.extent.x >> b.extent.y >> b.extent.z >> b.floorZ;
-				b.crafter = kind == "crafter";
+				b.crafter                                  = kind == "crafter";
 				out.buildingId[out.scene.buildings.size()] = id;
-				out.item[out.scene.buildings.size()] = item;
+				out.item[out.scene.buildings.size()]       = item;
 				out.scene.buildings.push_back(b);
 			}
 			else if (kind == "point")
 			{
 				s >> cls;
 				std::vector<NamedSocket> sockets;
-				NamedSocket socket;
+				NamedSocket              socket;
 				while (s >> socket.name >> socket.at.x >> socket.at.y >> socket.at.z)
 					sockets.push_back(socket);
 				out.scene.AddPathPoint(sockets);
@@ -291,7 +295,7 @@ namespace
 		}
 
 		const Graph graph(f.scene);
-		auto ids = [&](size_t rail)
+		auto        ids = [&](size_t rail)
 		{
 			std::set<long> out;
 			for (size_t c : graph.Find(rail, 1024, 256).crafters)
@@ -303,21 +307,19 @@ namespace
 		for (size_t r = 0; r < f.scene.rails.size(); ++r)
 		{
 			const Sources found = graph.Find(r, 1024, 256);
-			largest = std::max(largest, found.rails);
+			largest             = std::max(largest, found.rails);
 
 			const Port& start = graph.StartOf(r);
-			if (start.kind == Port::Kind::Building && f.scene.buildings[start.index].crafter)
-				++outputs;
+			if (start.kind == Port::Kind::Building && f.scene.buildings[start.index].crafter) ++outputs;
 
 			// A rail into a crafter never shows that crafter.
 			const Vec3& end = f.scene.rails[r].end;
 			for (size_t b = 0; b < f.scene.buildings.size(); ++b)
 			{
 				const Building& box = f.scene.buildings[b];
-				if (!box.crafter
-				 || std::abs(end.x - box.origin.x) > box.extent.x + kBuildingMargin
-				 || std::abs(end.y - box.origin.y) > box.extent.y + kBuildingMargin
-				 || std::abs(end.z - box.origin.z) > box.extent.z + kBuildingMargin)
+				if (!box.crafter || std::abs(end.x - box.origin.x) > box.extent.x + kBuildingMargin ||
+				    std::abs(end.y - box.origin.y) > box.extent.y + kBuildingMargin ||
+				    std::abs(end.z - box.origin.z) > box.extent.z + kBuildingMargin)
 					continue;
 				++inputs;
 				Check(std::find(found.crafters.begin(), found.crafters.end(), b) == found.crafters.end(),
@@ -327,13 +329,13 @@ namespace
 
 		// The rails leaving a crafter, each carrying that crafter's output and
 		// nothing else: six furnaces, two WolframPlate crafters and the drill.
-		const std::pair<long, long> leaving[] = {
-			{ 142428, 140907 }, { 140591, 140611 }, { 113035, 92073 }, { 301508, 301218 }, { 301553, 301533 },
-			{ 302914, 302806 }, { 316068, 349173 }, { 316141, 349650 }, { 303440, 349745 } };
+		const std::pair<long, long> leaving[] = { { 142428, 140907 }, { 140591, 140611 }, { 113035, 92073 },
+		                                          { 301508, 301218 }, { 301553, 301533 }, { 302914, 302806 },
+		                                          { 316068, 349173 }, { 316141, 349650 }, { 303440, 349745 } };
 		for (const auto& [rail, crafter] : leaving)
 			Check(ids(f.rail.at(rail)) == std::set<long>{ crafter }, "rail " + std::to_string(rail) + " shows only the crafter it leaves");
-		Check(outputs == std::size(leaving), "the platform has " + std::to_string(std::size(leaving))
-		      + " crafter output rails (found " + std::to_string(outputs) + ")");
+		Check(outputs == std::size(leaving),
+		      "the platform has " + std::to_string(std::size(leaving)) + " crafter output rails (found " + std::to_string(outputs) + ")");
 		Check(inputs >= 10, "the platform has crafter input rails");
 		Check(largest < 64, "no rail walks the whole platform (largest walk " + std::to_string(largest) + ")");
 
@@ -346,8 +348,7 @@ namespace
 		      "the rail out of storage shows the six furnaces");
 
 		// Out of a merger the game has not spawned, joined by loose ends.
-		Check(ids(f.rail.at(302060)) == std::set<long>{ 301218, 302806 },
-		      "the unspawned merger's output shows its two furnaces");
+		Check(ids(f.rail.at(302060)) == std::set<long>{ 301218, 302806 }, "the unspawned merger's output shows its two furnaces");
 
 		// Out of a junction the game has not spawned, inside the drill's bounds,
 		// and on to the WolframPlate crafters. The smelter feeding it had not
@@ -359,12 +360,14 @@ namespace
 	const ItemFlow* FlowOf(const std::vector<ItemFlow>& flows, const std::string& item)
 	{
 		for (const ItemFlow& f : flows)
-			if (f.item == item)
-				return &f;
+			if (f.item == item) return &f;
 		return nullptr;
 	}
 
-	bool Near(float a, float b) { return std::fabs(a - b) < 0.001f; }
+	bool Near(float a, float b)
+	{
+		return std::fabs(a - b) < 0.001f;
+	}
 
 	// A maker running: it puts out its full rate now.
 	FlowPart Maker(uint64_t building, const std::string& item, float full)
@@ -404,15 +407,22 @@ namespace
 	void TestFlowsOneRowPerItem()
 	{
 		const std::vector<FlowPart> parts = {
-			Maker(1, "Plate", 30), Maker(2, "Plate", 30), Maker(3, "Plate", 30),
-			Requesting(Taker(10, "Plate", 10), true), Requesting(Taker(11, "Plate", 10), false),
+			Maker(1, "Plate", 30),
+			Maker(2, "Plate", 30),
+			Maker(3, "Plate", 30),
+			Requesting(Taker(10, "Plate", 10), true),
+			Requesting(Taker(11, "Plate", 10), false),
 			Requesting(Taker(12, "Plate", 10), true),
-			Requesting(Taker(10, "Acid", 10), true),   // the furnace's other input, not made here
-			Maker(3, "Plate", 30), Requesting(Taker(10, "Plate", 10), true), Requesting(Taker(11, "Plate", 10), false),
-			Requesting(Taker(13, "Plate", 10), false), Requesting(Taker(14, "Plate", 10), false),
+			Requesting(Taker(10, "Acid", 10), true), // the furnace's other input, not made here
+			Maker(3, "Plate", 30),
+			Requesting(Taker(10, "Plate", 10), true),
+			Requesting(Taker(11, "Plate", 10), false),
+			Requesting(Taker(13, "Plate", 10), false),
+			Requesting(Taker(14, "Plate", 10), false),
 			Requesting(Taker(15, "Plate", 20), true),
 			Maker(4, "Chemicals", 20),
-			Requesting(Taker(10, "Chemicals", 5), false), Requesting(Taker(16, "Chemicals", 5), true),
+			Requesting(Taker(10, "Chemicals", 5), false),
+			Requesting(Taker(16, "Chemicals", 5), true),
 		};
 
 		const std::vector<ItemFlow> flows = SumFlows(parts, 480.0f);
@@ -445,8 +455,8 @@ namespace
 		Check(TakesItem(both, "A") && TakesItem(both, "B"), "shipping and bringing the same item: it takes it");
 
 		std::vector<FlowPart> parts{ Maker(1, "A", 600), Taker(2, "A", 90), Taker(3, "A", 90) };
-		parts[1].now = TakesItem(ships, "A") ? parts[1].full : 0.0f;
-		parts[2].now = TakesItem(brings, "A") ? parts[2].full : 0.0f;
+		parts[1].now                      = TakesItem(ships, "A") ? parts[1].full : 0.0f;
+		parts[2].now                      = TakesItem(brings, "A") ? parts[2].full : 0.0f;
 		const std::vector<ItemFlow> flows = SumFlows(parts, 480.0f);
 		Check(flows.size() == 1 && Near(flows[0].now, 90), "only the machine bringing A in counts toward what moves");
 	}
@@ -456,7 +466,8 @@ namespace
 	void TestFlowsLimits()
 	{
 		std::vector<ItemFlow> flows = SumFlows({ Maker(1, "A", 600), Requesting(Taker(2, "A", 900), false) }, 480.0f);
-		Check(Near(flows[0].max, 480) && Near(flows[0].min, 480) && Near(flows[0].now, 0), "capped at the rail; nobody requesting: nothing moves");
+		Check(Near(flows[0].max, 480) && Near(flows[0].min, 480) && Near(flows[0].now, 0),
+		      "capped at the rail; nobody requesting: nothing moves");
 
 		flows = SumFlows({ Maker(1, "A", 600), Requesting(Taker(2, "A", 60), true) }, 480.0f);
 		Check(Near(flows[0].min, 480) && Near(flows[0].now, 60), "the takers do not lower min; what moves is what they request");
@@ -494,7 +505,7 @@ namespace
 		// A starved one under the cap: the others count in full.
 		flows = SumFlows({ Maker(1, "A", 100), Starved(Stalled(Maker(2, "A", 100))), Stalled(Maker(3, "A", 100)) }, 480.0f);
 		Check(Near(flows[0].max, 300) && Near(flows[0].min, 200),
-			"an output-full maker has its inputs, so it counts in min; a starved one does not");
+		      "an output-full maker has its inputs, so it counts in min; a starved one does not");
 
 		// Twenty furnaces make 600 (one running, 30 now), six takers want 60 and request it now.
 		parts.clear();
@@ -504,7 +515,7 @@ namespace
 			parts.push_back(Requesting(Taker(100 + i, "A", 10), true));
 		flows = SumFlows(parts, 480.0f);
 		Check(Near(flows[0].max, 480) && Near(flows[0].min, 480) && Near(flows[0].now, 30),
-			"480 of 600 made, 60 requested, one furnace running: now 30");
+		      "480 of 600 made, 60 requested, one furnace running: now 30");
 
 		// Everything running: now is the smaller of what is made (capped) and what is requested.
 		flows = SumFlows({ Maker(1, "A", 900), Requesting(Taker(2, "A", 100), true) }, 480.0f);
@@ -521,7 +532,7 @@ namespace
 		FlowPart receiver{ 90, "A", true };
 		receiver.unrated = true;
 		FlowPart sender{ 91, "A", false };
-		sender.unrated = true;
+		sender.unrated              = true;
 		std::vector<ItemFlow> flows = SumFlows({ Maker(1, "A", 100), receiver, Requesting(Taker(2, "A", 40), true), sender }, 480.0f);
 		Check(flows[0].sources == 2 && flows[0].consumers == 2, "the receiver and the sender are counted");
 		Check(Near(flows[0].max, 100) && Near(flows[0].min, 100) && Near(flows[0].now, 40), "but add to no total: 100, 100, 40");
@@ -531,7 +542,7 @@ namespace
 		flows = SumFlows({ receiver, Requesting(Taker(2, "A", 40), true) }, 480.0f);
 		Check(flows.size() == 1 && flows[0].judged, "an item only a receiver brings is a row");
 		Check(flows[0].max < 0 && Near(flows[0].min, 0) && flows[0].now < 0 && !flows[0].plusUnknown,
-			"max and now are unknown, min counts the receiver as 0");
+		      "max and now are unknown, min counts the receiver as 0");
 
 		// Takers wanting more than the rail carries are short even when a receiver
 		// adds an unknown amount; below that they are not.
@@ -552,7 +563,7 @@ namespace
 		auto depot = [](float stock)
 		{
 			FlowPart part = InStorage({ 7, "A", true }, "Storage Depot v.2");
-			part.stock = stock;
+			part.stock    = stock;
 			return part;
 		};
 		FlowPart receiver{ 90, "A", true };
@@ -572,8 +583,8 @@ namespace
 		Check(flows[0].judged && !flows[0].short_, "a receiver brings it: not short");
 
 		FlowPart downstream = depot(0);
-		downstream.source = false;
-		flows = SumFlows({ depot(5), downstream, Requesting(Taker(2, "A", 60), true) }, 480.0f);
+		downstream.source   = false;
+		flows               = SumFlows({ depot(5), downstream, Requesting(Taker(2, "A", 60), true) }, 480.0f);
 		Check(!flows[0].short_, "only the storage upstream counts as stock");
 
 		flows = SumFlows({ Maker(1, "A", 30), depot(16000), Requesting(Taker(2, "A", 60), true) }, 480.0f);
@@ -584,8 +595,8 @@ namespace
 	// now: max and min still count it, now does not.
 	void TestFlowsStalledSource()
 	{
-		std::vector<ItemFlow> flows = SumFlows({ Stalled(Maker(1, "A", 240)), Stalled(Maker(2, "A", 240)),
-			Requesting(Taker(3, "A", 60), false) }, 480.0f);
+		std::vector<ItemFlow> flows =
+			SumFlows({ Stalled(Maker(1, "A", 240)), Stalled(Maker(2, "A", 240)), Requesting(Taker(3, "A", 60), false) }, 480.0f);
 		Check(Near(flows[0].max, 480) && Near(flows[0].min, 480), "stalled makers still count in max and min");
 		Check(Near(flows[0].now, 0), "makers all stalled: nothing now");
 
@@ -598,7 +609,8 @@ namespace
 	void TestFlowsShort()
 	{
 		std::vector<ItemFlow> flows = SumFlows({ Maker(1, "A", 480), Requesting(Taker(2, "A", 300), true),
-			Requesting(Taker(3, "A", 300), true), Requesting(Taker(4, "A", 300), false) }, 480.0f);
+		                                         Requesting(Taker(3, "A", 300), true), Requesting(Taker(4, "A", 300), false) },
+		                                       480.0f);
 		Check(flows[0].short_ && Near(flows[0].now, 480), "600 requested of 480: short, and the 480 the rail carries is what moves");
 		Check(Near(flows[0].shortBy, 120), "short by the takers requesting now (600) less max (480), not the one that is not");
 
@@ -632,20 +644,15 @@ namespace
 	void TestEndLines()
 	{
 		const std::vector<FlowPart> parts = {
-			Named(Taker(10, "Plate", 10), "Furnace", 0),
-			Named(Maker(1, "Plate", 120), "Fabricator", 120),
-			Named(Maker(2, "Plate", 120), "Fabricator", 0),
-			Named(Maker(2, "Plate", 120), "Fabricator", 0),   // found twice
-			Named(Maker(3, "Plate", 120), "Fabricator", -1),  // state unread
-			Named(Taker(11, "Plate", 90), "Mega Press", 90),
-			Named(Taker(12, "Plate", 10), "Furnace v.2", 0),
-			Named(Taker(13, "Plate", 10), "Furnace v.2", 0),
-			Named(Taker(10, "Acid", 10), "Furnace", 0),       // not made here
+			Named(Taker(10, "Plate", 10), "Furnace", 0),     Named(Maker(1, "Plate", 120), "Fabricator", 120),
+			Named(Maker(2, "Plate", 120), "Fabricator", 0),  Named(Maker(2, "Plate", 120), "Fabricator", 0), // found twice
+			Named(Maker(3, "Plate", 120), "Fabricator", -1),                                                 // state unread
+			Named(Taker(11, "Plate", 90), "Mega Press", 90), Named(Taker(12, "Plate", 10), "Furnace v.2", 0),
+			Named(Taker(13, "Plate", 10), "Furnace v.2", 0), Named(Taker(10, "Acid", 10), "Furnace", 0), // not made here
 		};
 		const std::vector<EndRow> rows = GroupEnds(parts, { "Plate" });
 		Check(rows.size() == 4, "fabricators, then furnace v.2, furnace, press (got " + std::to_string(rows.size()) + ")");
-		if (rows.size() != 4)
-			return;
+		if (rows.size() != 4) return;
 		Check(rows[0].source && rows[0].name == "Fabricator" && rows[0].count == 3, "3x Fabricator first, counted once each");
 		Check(!rows[1].source && rows[1].name == "Furnace v.2" && rows[1].count == 2, "the biggest kind of taker first");
 		Check(!rows[2].source && rows[2].name == "Furnace" && rows[2].count == 1, "kinds with different names stay apart");
@@ -670,22 +677,22 @@ namespace
 		};
 		const std::vector<EndRow> rows = GroupEnds(parts, { "Plate" });
 		Check(rows.size() == 3, "running furnaces, starved furnace, press (got " + std::to_string(rows.size()) + ")");
-		if (rows.size() != 3)
-			return;
+		if (rows.size() != 3) return;
 		Check(rows[0].count == 2 && !rows[0].starved, "the two running furnaces are one group");
 		Check(rows[1].count == 1 && rows[1].starved && rows[1].name == "Furnace v.2", "the starved one is a group of its own");
 
 		std::vector<EndSpan> spans;
-		const std::string line = EndsLine({ rows[0], rows[1] }, 3, &spans);
+		const std::string    line = EndsLine({ rows[0], rows[1] }, 3, &spans);
 		Check(line == "2x Furnace v.2, Furnace v.2", "both groups are named");
 		Check(spans.size() == 2 && !spans[0].starved && spans[1].starved, "only the second group is starved");
 		if (spans.size() == 2)
-			Check(line.substr(spans[0].begin, spans[0].end - spans[0].begin) == "2x Furnace v.2"
-				&& line.substr(spans[1].begin, spans[1].end - spans[1].begin) == "Furnace v.2",
-				"the spans cover each group's count and name, not the comma");
+			Check(line.substr(spans[0].begin, spans[0].end - spans[0].begin) == "2x Furnace v.2" &&
+			          line.substr(spans[1].begin, spans[1].end - spans[1].begin) == "Furnace v.2",
+			      "the spans cover each group's count and name, not the comma");
 
-		const std::vector<EndRow> all = GroupEnds({ Starved(Named(Maker(1, "Plate", 120), "Furnace v.2", 0)),
-			Starved(Named(Maker(2, "Plate", 120), "Furnace v.2", 0)) }, { "Plate" });
+		const std::vector<EndRow> all = GroupEnds(
+			{ Starved(Named(Maker(1, "Plate", 120), "Furnace v.2", 0)), Starved(Named(Maker(2, "Plate", 120), "Furnace v.2", 0)) },
+			{ "Plate" });
 		Check(all.size() == 1 && all[0].count == 2 && all[0].starved, "all starved: one starved group");
 	}
 
@@ -694,35 +701,39 @@ namespace
 	// the totals count it as a source that makes nothing.
 	void TestStorageEnds()
 	{
-		FlowPart viaDepot = Named(Maker(1, "Plate", 30), "Assembler", 30);
-		viaDepot.via = "Storage Depot v.2";
-		FlowPart viaDepot2 = viaDepot;
-		viaDepot2.building = 2;
+		FlowPart viaDepot                 = Named(Maker(1, "Plate", 30), "Assembler", 30);
+		viaDepot.via                      = "Storage Depot v.2";
+		FlowPart viaDepot2                = viaDepot;
+		viaDepot2.building                = 2;
 		const std::vector<FlowPart> parts = {
-			viaDepot, viaDepot2,
-			InStorage({ 7, "Plate", true }, "Storage Depot v.2"),                // holds plates, makers feed it
-			InStorage({ 7, "Ore", true }, "Storage Depot v.2"),                  // holds ore, nothing makes it
+			viaDepot,
+			viaDepot2,
+			InStorage({ 7, "Plate", true }, "Storage Depot v.2"), // holds plates, makers feed it
+			InStorage({ 7, "Ore", true }, "Storage Depot v.2"),   // holds ore, nothing makes it
 			Named(Taker(10, "Plate", 10), "Furnace", 0),
-			InStorage({ 8, "Plate", false }, "Storage Depot"),                   // downstream, a furnace takes plates
-			InStorage({ 8, "Ore", false }, "Storage Depot"),                     // downstream, nothing takes ore
+			InStorage({ 8, "Plate", false }, "Storage Depot"), // downstream, a furnace takes plates
+			InStorage({ 8, "Ore", false }, "Storage Depot"),   // downstream, nothing takes ore
 		};
 		const std::vector<EndRow> rows = GroupEnds(parts, { "Plate", "Ore" });
 		Check(rows.size() == 4, "plate from, plate to, ore from, ore to (got " + std::to_string(rows.size()) + ")");
-		if (rows.size() != 4)
-			return;
-		Check(rows[0].item == "Plate" && rows[0].source && rows[0].name == "Assembler" && rows[0].count == 2
-		      && rows[0].via == "Storage Depot v.2", "2x Assembler via the depot; the depot itself is not a source of plate");
+		if (rows.size() != 4) return;
+		Check(rows[0].item == "Plate" && rows[0].source && rows[0].name == "Assembler" && rows[0].count == 2 &&
+		          rows[0].via == "Storage Depot v.2",
+		      "2x Assembler via the depot; the depot itself is not a source of plate");
 		Check(EndsLine({ rows[0] }) == "2x Assembler via Storage Depot v.2", "the line says via");
 		Check(rows[1].item == "Ore" && rows[1].source && rows[1].name == "Storage Depot v.2", "an item only storage holds: from the depot");
 		Check(rows[2].item == "Plate" && !rows[2].source && rows[2].name == "Furnace", "plate goes to the furnace, not the depot after it");
 		Check(rows[3].item == "Ore" && !rows[3].source && rows[3].name == "Storage Depot", "no taker for ore: it goes to the depot");
 
-		const std::vector<ItemFlow> flows = SumFlows({
-			InStorage({ 7, "Ore", true }, "Storage Depot v.2"),
-			Named(Taker(10, "Ore", 10), "Furnace", 10),
-			InStorage({ 8, "Ore", false }, "Storage Depot"),
-			Maker(1, "Plate", 30), InStorage({ 7, "Plate", true }, "Storage Depot v.2"),
-		}, 480.0f);
+		const std::vector<ItemFlow> flows = SumFlows(
+			{
+				InStorage({ 7, "Ore", true }, "Storage Depot v.2"),
+				Named(Taker(10, "Ore", 10), "Furnace", 10),
+				InStorage({ 8, "Ore", false }, "Storage Depot"),
+				Maker(1, "Plate", 30),
+				InStorage({ 7, "Plate", true }, "Storage Depot v.2"),
+			},
+			480.0f);
 		Check(flows.size() == 2, "an item only storage holds is a row (got " + std::to_string(flows.size()) + ")");
 		const ItemFlow* ore = FlowOf(flows, "Ore");
 		Check(ore && ore->sources == 0 && ore->consumers == 1, "storage is not counted as a source or a consumer");
@@ -736,7 +747,7 @@ namespace
 	struct FakeNet
 	{
 		std::unordered_map<uint64_t, NodeView> nodes;
-		int reads = 0;
+		int                                    reads = 0;
 
 		void Node(uint64_t id, NodeKind kind) { nodes[id].kind = kind; }
 		// A one-way rail from a to b (both ways when twoWay).
@@ -756,14 +767,16 @@ namespace
 		{
 			++reads;
 			auto found = nodes.find(id);
-			if (found == nodes.end())
-				return false;
+			if (found == nodes.end()) return false;
 			out = found->second;
 			return true;
 		}
 	};
 
-	std::set<uint64_t> Set(const std::vector<uint64_t>& v) { return { v.begin(), v.end() }; }
+	std::set<uint64_t> Set(const std::vector<uint64_t>& v)
+	{
+		return { v.begin(), v.end() };
+	}
 
 	// A long line: two makers M1, M2 join at pole 10, then poles 11 to 15 to a
 	// storage S, then pole 16 to consumer C. A branch off pole 11 feeds
@@ -774,15 +787,22 @@ namespace
 	void TestAttachedLongLine()
 	{
 		const uint64_t M1 = 1, M2 = 2, X = 3, B = 4, C = 5, Y = 6, S = 7;
-		FakeNet net;
+		FakeNet        net;
 		for (uint64_t m : { M1, M2, X, B, C, Y })
 			net.Node(m, NodeKind::Machine);
 		net.Node(S, NodeKind::Storage);
 		for (uint64_t p = 10; p <= 16; ++p)
 			net.Node(p, NodeKind::PassThrough);
-		net.Rail(M1, 10); net.Rail(M2, 10);
-		net.Rail(10, 11); net.Rail(11, 12); net.Rail(12, 13); net.Rail(13, 14); net.Rail(14, 15);
-		net.Rail(15, S); net.Rail(S, 16); net.Rail(16, C);
+		net.Rail(M1, 10);
+		net.Rail(M2, 10);
+		net.Rail(10, 11);
+		net.Rail(11, 12);
+		net.Rail(12, 13);
+		net.Rail(13, 14);
+		net.Rail(14, 15);
+		net.Rail(15, S);
+		net.Rail(S, 16);
+		net.Rail(16, C);
 		net.Rail(11, B);
 		net.Rail(X, 12);
 		net.Rail(13, Y);
@@ -842,7 +862,7 @@ namespace
 	void TestAttachedLaneTracks()
 	{
 		const uint64_t M1 = 1, M2 = 2, C1 = 3, C2 = 4, S = 5, L = 10;
-		FakeNet net;
+		FakeNet        net;
 		for (uint64_t m : { M1, M2, C1, C2 })
 			net.Node(m, NodeKind::Machine);
 		net.Node(S, NodeKind::Storage);
@@ -872,38 +892,47 @@ namespace
 	void TestAttachedThroughStorage()
 	{
 		const uint64_t A1 = 1, A2 = 2, A3 = 3, F = 4, P = 5, T = 6, G = 7, D = 20, E = 21;
-		FakeNet net;
+		FakeNet        net;
 		for (uint64_t m : { A1, A2, A3, F, P, T, G })
 			net.Node(m, NodeKind::Machine);
 		net.Node(D, NodeKind::Storage);
 		net.Node(E, NodeKind::Storage);
 		for (uint64_t p : { uint64_t(10), uint64_t(11), uint64_t(12), uint64_t(13) })
 			net.Node(p, NodeKind::PassThrough);
-		net.Rail(A1, 10); net.Rail(A2, 10); net.Rail(A3, 10);
+		net.Rail(A1, 10);
+		net.Rail(A2, 10);
+		net.Rail(A3, 10);
 		net.Rail(10, D);
 		net.Rail(F, D);
-		net.Rail(D, 11);          // the aimed rail: D to pole 11
+		net.Rail(D, 11); // the aimed rail: D to pole 11
 		net.Rail(11, P);
 		net.Rail(11, 13);
 		net.Rail(13, E);
 		net.Rail(E, T);
-		net.Rail(G, 12); net.Rail(12, E);
+		net.Rail(G, 12);
+		net.Rail(12, E);
 
 		const Attached found = FindAttached({ D }, { 11 }, net, 1024, 256);
 		Check(Set(found.upstream) == std::set<uint64_t>{ A1, A2, A3, F }, "the makers behind the depot are found");
 		Check(found.upstreamStorage == std::vector<uint64_t>{ D }, "the depot is walked through, not a machine");
-		Check(found.upstreamVia.count(A1) && found.upstreamVia.at(A1) == D && found.upstreamVia.at(A3) == D
-		      && found.upstreamVia.count(F) && found.upstreamVia.at(F) == D, "every maker was reached through the depot");
+		Check(found.upstreamVia.count(A1) && found.upstreamVia.at(A1) == D && found.upstreamVia.at(A3) == D && found.upstreamVia.count(F) &&
+		          found.upstreamVia.at(F) == D,
+		      "every maker was reached through the depot");
 		Check(Set(found.downstream) == std::set<uint64_t>{ P, T }, "the takers after the rail, past the second depot");
 		Check(found.downstreamStorage == std::vector<uint64_t>{ E }, "the second depot is walked through too");
 		Check(!Set(found.downstream).count(G) && !Set(found.downstream).count(A1), "machines feeding the second depot are not takers");
 
 		// Depots in a chain are passed through both ways.
 		FakeNet chain;
-		chain.Node(1, NodeKind::Machine); chain.Node(2, NodeKind::Machine);
-		chain.Node(30, NodeKind::Storage); chain.Node(31, NodeKind::Storage);
+		chain.Node(1, NodeKind::Machine);
+		chain.Node(2, NodeKind::Machine);
+		chain.Node(30, NodeKind::Storage);
+		chain.Node(31, NodeKind::Storage);
 		chain.Node(40, NodeKind::PassThrough);
-		chain.Rail(1, 30); chain.Rail(30, 31); chain.Rail(31, 40); chain.Rail(40, 2);
+		chain.Rail(1, 30);
+		chain.Rail(30, 31);
+		chain.Rail(31, 40);
+		chain.Rail(40, 2);
 		const Attached passed = FindAttached({ 31 }, { 40 }, chain, 1024, 256);
 		Check(Set(passed.upstream) == std::set<uint64_t>{ 1 } && passed.upstreamStorage.size() == 2, "a chain of depots is passed through");
 		Check(Set(passed.downstream) == std::set<uint64_t>{ 2 }, "...and the taker after the rail is found");
@@ -928,7 +957,7 @@ namespace
 		two.Node(11, NodeKind::PassThrough);
 		two.Rail(1, 10);
 		two.Rail(10, 11, true);
-		two.Rail(11, 10);   // a loop back
+		two.Rail(11, 10); // a loop back
 		two.Rail(11, 2);
 		found = FindAttached({ 10, 11 }, { 11, 10 }, two, 1024, 256);
 		Check(Set(found.upstream) == std::set<uint64_t>{ 1 }, "a two-way rail walks back from both ends");
@@ -941,7 +970,7 @@ namespace
 	{
 		using namespace Waila::PackageRates;
 		const uint64_t sender = 5, receiver = 6;
-		Link link;
+		Link           link;
 		link.sender   = sender;
 		link.receiver = receiver;
 		link.item     = "Wolfram";
@@ -978,7 +1007,7 @@ namespace
 		Check(Near(rate.full, 75.0f) && Near(rate.now, 0.0f), "stopped sending: now is 0, full stays");
 
 		// Sender side, and a second connection sums.
-		Link other = link;
+		Link other     = link;
 		other.receiver = 7;
 		other.start    = 0.0f;
 		other.amount   = 5;
@@ -1051,7 +1080,6 @@ int main()
 	TestStorageEnds();
 	TestPackageRates();
 
-	if (g_failures == 0)
-		std::printf("All rail network tests passed.\n");
+	if (g_failures == 0) std::printf("All rail network tests passed.\n");
 	return g_failures == 0 ? 0 : 1;
 }

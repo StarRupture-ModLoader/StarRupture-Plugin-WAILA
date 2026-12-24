@@ -69,21 +69,18 @@ namespace Waila::RailNetwork
 	// sockets (kAnyLane). Returns false for a socket that holds no rail.
 	inline bool SocketLane(std::string_view name, int32_t& outLane)
 	{
-		auto lower = [](char c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(c))); };
+		auto lower      = [](char c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(c))); };
 		auto startsWith = [&](std::string_view prefix)
 		{
-			if (name.size() < prefix.size())
-				return false;
+			if (name.size() < prefix.size()) return false;
 			for (size_t i = 0; i < prefix.size(); ++i)
 			{
-				if (lower(name[i]) != prefix[i])
-					return false;
+				if (lower(name[i]) != prefix[i]) return false;
 			}
 			return true;
 		};
 
-		if (!startsWith("rail"))
-			return false;
+		if (!startsWith("rail")) return false;
 
 		outLane = kAnyLane;
 		if (startsWith("rail_") && name.size() >= 7)
@@ -94,8 +91,7 @@ namespace Waila::RailNetwork
 				lane = lane * 10 + (name[i] - '0');
 
 			const char side = i < name.size() ? lower(name[i]) : '\0';
-			if (i > 5 && i + 1 == name.size() && (side == 'a' || side == 'b'))
-				outLane = lane;
+			if (i > 5 && i + 1 == name.size() && (side == 'a' || side == 'b')) outLane = lane;
 		}
 		return true;
 	}
@@ -111,13 +107,12 @@ namespace Waila::RailNetwork
 		// skipped.
 		void AddPathPoint(const std::vector<NamedSocket>& named)
 		{
-			const size_t first = sockets.size();
-			bool hasLanes = false;
+			const size_t first    = sockets.size();
+			bool         hasLanes = false;
 			for (const NamedSocket& s : named)
 			{
 				int32_t lane = kAnyLane;
-				if (!SocketLane(s.name, lane))
-					continue;
+				if (!SocketLane(s.name, lane)) continue;
 				hasLanes = hasLanes || lane != kAnyLane;
 				sockets.push_back({ points, lane, s.at });
 			}
@@ -125,8 +120,7 @@ namespace Waila::RailNetwork
 			{
 				for (size_t i = first; i < sockets.size(); ++i)
 				{
-					if (sockets[i].lane == kAnyLane)
-						sockets[i].lane = 0;
+					if (sockets[i].lane == kAnyLane) sockets[i].lane = 0;
 				}
 			}
 			++points;
@@ -135,16 +129,16 @@ namespace Waila::RailNetwork
 
 	struct Sources
 	{
-		std::vector<size_t> crafters;    // indices into Scene::buildings
-		size_t              rails = 0;   // how many rails the walk reached, the start one included
+		std::vector<size_t> crafters;      // indices into Scene::buildings
+		size_t              rails     = 0; // how many rails the walk reached, the start one included
 		bool                truncated = false;
-		std::vector<size_t> walked;      // those rails: the start one first, then each against the flow
+		std::vector<size_t> walked; // those rails: the start one first, then each against the flow
 	};
 
 	// The crafters that take items off the line before a rail, see Graph::FindConsumers.
 	struct Consumers
 	{
-		std::vector<size_t> crafters;    // indices into Scene::buildings
+		std::vector<size_t> crafters; // indices into Scene::buildings
 		bool                truncated = false;
 	};
 
@@ -173,7 +167,7 @@ namespace Waila::RailNetwork
 	// its nearest loose end, the one straight across the lane, so the tracks
 	// stay apart. A lane's tracks sit 20 apart and its outer pair 40; the next
 	// spacing measured between loose starts was 48.
-	constexpr double kSocketTolerance = 5.0;     // unreal units, 100 = 1 m
+	constexpr double kSocketTolerance = 5.0; // unreal units, 100 = 1 m
 	constexpr double kBuildingMargin  = 50.0;
 	constexpr double kMaxPortHeight   = 600.0;
 	constexpr double kJoinTolerance   = 120.0;
@@ -202,22 +196,21 @@ namespace Waila::RailNetwork
 			{
 				const Cell c = CellOf(at);
 				for (int64_t dx = -1; dx <= 1; ++dx)
-				for (int64_t dy = -1; dy <= 1; ++dy)
-				for (int64_t dz = -1; dz <= 1; ++dz)
-				{
-					const auto it = m_cells.find({ c.x + dx, c.y + dy, c.z + dz });
-					if (it == m_cells.end())
-						continue;
-					for (const Entry& e : it->second)
-						fn(e.id, e.at);
-				}
+					for (int64_t dy = -1; dy <= 1; ++dy)
+						for (int64_t dz = -1; dz <= 1; ++dz)
+						{
+							const auto it = m_cells.find({ c.x + dx, c.y + dy, c.z + dz });
+							if (it == m_cells.end()) continue;
+							for (const Entry& e : it->second)
+								fn(e.id, e.at);
+						}
 			}
 
 		private:
 			struct Cell
 			{
 				int64_t x, y, z;
-				bool operator==(const Cell& o) const { return x == o.x && y == o.y && z == o.z; }
+				bool    operator==(const Cell& o) const { return x == o.x && y == o.y && z == o.z; }
 			};
 
 			struct CellHash
@@ -236,12 +229,11 @@ namespace Waila::RailNetwork
 
 			Cell CellOf(const Vec3& p) const
 			{
-				return { static_cast<int64_t>(std::floor(p.x / m_cell)),
-				         static_cast<int64_t>(std::floor(p.y / m_cell)),
+				return { static_cast<int64_t>(std::floor(p.x / m_cell)), static_cast<int64_t>(std::floor(p.y / m_cell)),
 				         static_cast<int64_t>(std::floor(p.z / m_cell)) };
 			}
 
-			double                                           m_cell;
+			double                                                 m_cell;
 			std::unordered_map<Cell, std::vector<Entry>, CellHash> m_cells;
 		};
 	}
@@ -249,17 +241,21 @@ namespace Waila::RailNetwork
 	// What a rail end sits on.
 	struct Port
 	{
-		enum class Kind : uint8_t { Loose, Socket, Building };
+		enum class Kind : uint8_t
+		{
+			Loose,
+			Socket,
+			Building
+		};
 
 		Kind   kind  = Kind::Loose;
-		size_t index = 0;   // into Scene::sockets or Scene::buildings
+		size_t index = 0; // into Scene::sockets or Scene::buildings
 	};
 
 	class Graph
 	{
 	public:
-		explicit Graph(const Scene& scene)
-			: m_scene(scene), m_looseEnds(kJoinTolerance)
+		explicit Graph(const Scene& scene) : m_scene(scene), m_looseEnds(kJoinTolerance)
 		{
 			Detail::PointGrid looseStarts(kJoinTolerance);
 			Detail::PointGrid sockets(kJoinTolerance);
@@ -276,36 +272,28 @@ namespace Waila::RailNetwork
 				m_start[r] = Place(scene.rails[r].start, sockets);
 				switch (m_start[r].kind)
 				{
-				case Port::Kind::Socket:
-				{
-					const Socket& s = scene.sockets[m_start[r].index];
-					m_startsAtPoint[{ s.point, s.lane }].push_back(r);
-					break;
-				}
-				case Port::Kind::Building:
-					m_startsAtBuilding[m_start[r].index].push_back(r);
-					break;
-				case Port::Kind::Loose:
-					looseStarts.Add(r, scene.rails[r].start);
-					break;
+					case Port::Kind::Socket:
+					{
+						const Socket& s = scene.sockets[m_start[r].index];
+						m_startsAtPoint[{ s.point, s.lane }].push_back(r);
+						break;
+					}
+					case Port::Kind::Building: m_startsAtBuilding[m_start[r].index].push_back(r); break;
+					case Port::Kind::Loose: looseStarts.Add(r, scene.rails[r].start); break;
 				}
 
 				const Port end = Place(scene.rails[r].end, sockets);
-				m_end[r] = end;
+				m_end[r]       = end;
 				switch (end.kind)
 				{
-				case Port::Kind::Socket:
-				{
-					const Socket& s = scene.sockets[end.index];
-					m_endsAtPoint[{ s.point, s.lane }].push_back(r);
-					break;
-				}
-				case Port::Kind::Building:
-					m_endsAtBuilding[end.index].push_back(r);
-					break;
-				case Port::Kind::Loose:
-					m_looseEnds.Add(r, scene.rails[r].end);
-					break;
+					case Port::Kind::Socket:
+					{
+						const Socket& s = scene.sockets[end.index];
+						m_endsAtPoint[{ s.point, s.lane }].push_back(r);
+						break;
+					}
+					case Port::Kind::Building: m_endsAtBuilding[end.index].push_back(r); break;
+					case Port::Kind::Loose: m_looseEnds.Add(r, scene.rails[r].end); break;
 				}
 			}
 
@@ -313,15 +301,14 @@ namespace Waila::RailNetwork
 			m_laneTrack.resize(scene.rails.size(), false);
 			for (size_t r = 0; r < scene.rails.size(); ++r)
 			{
-				if (m_start[r].kind != Port::Kind::Loose)
-					continue;
+				if (m_start[r].kind != Port::Kind::Loose) continue;
 				const Vec3& at = scene.rails[r].start;
-				looseStarts.ForNear(at, [&](size_t other, const Vec3& start)
-				{
-					const double sq = Detail::DistSq(at, start);
-					if (other != r && sq > 1.0 && sq <= kLaneWidth * kLaneWidth)
-						m_laneTrack[r] = true;
-				});
+				looseStarts.ForNear(at,
+				                    [&](size_t other, const Vec3& start)
+				                    {
+										const double sq = Detail::DistSq(at, start);
+										if (other != r && sq > 1.0 && sq <= kLaneWidth * kLaneWidth) m_laneTrack[r] = true;
+									});
 			}
 		}
 
@@ -335,8 +322,7 @@ namespace Waila::RailNetwork
 		Sources Find(size_t rail, size_t maxRails, size_t maxSources) const
 		{
 			Sources out;
-			if (rail >= m_scene.rails.size())
-				return out;
+			if (rail >= m_scene.rails.size()) return out;
 
 			std::vector<bool>          seen(m_scene.rails.size(), false);
 			std::vector<size_t>        queue{ rail };
@@ -345,8 +331,7 @@ namespace Waila::RailNetwork
 
 			auto visit = [&](size_t next)
 			{
-				if (seen[next])
-					return true;
+				if (seen[next]) return true;
 				if (queue.size() >= maxRails)
 				{
 					out.truncated = true;
@@ -364,75 +349,71 @@ namespace Waila::RailNetwork
 
 				switch (start.kind)
 				{
-				case Port::Kind::Socket:
-				{
-					const Socket& s = m_scene.sockets[start.index];
-					const auto it = m_endsAtPoint.find({ s.point, s.lane });
-					if (it == m_endsAtPoint.end())
-						break;
-					for (size_t next : it->second)
+					case Port::Kind::Socket:
 					{
-						if (!visit(next))
-							break;
-					}
-					break;
-				}
-				case Port::Kind::Building:
-				{
-					if (m_scene.buildings[start.index].crafter)
-					{
-						if (found.count(start.index))
-							break;
-						if (out.crafters.size() >= maxSources)
+						const Socket& s  = m_scene.sockets[start.index];
+						const auto    it = m_endsAtPoint.find({ s.point, s.lane });
+						if (it == m_endsAtPoint.end()) break;
+						for (size_t next : it->second)
 						{
-							out.truncated = true;
+							if (!visit(next)) break;
+						}
+						break;
+					}
+					case Port::Kind::Building:
+					{
+						if (m_scene.buildings[start.index].crafter)
+						{
+							if (found.count(start.index)) break;
+							if (out.crafters.size() >= maxSources)
+							{
+								out.truncated = true;
+								break;
+							}
+							found.insert(start.index);
+							out.crafters.push_back(start.index);
 							break;
 						}
-						found.insert(start.index);
-						out.crafters.push_back(start.index);
-						break;
-					}
-					for (size_t next : m_endsAtBuilding[start.index])
-					{
-						if (!visit(next))
-							break;
-					}
-					break;
-				}
-				case Port::Kind::Loose:
-				{
-					const Vec3&  at    = m_scene.rails[current].start;
-					const double limit = kJoinTolerance * kJoinTolerance;
-					if (m_laneTrack[current])
-					{
-						size_t nearest = m_scene.rails.size();
-						double best    = limit;
-						m_looseEnds.ForNear(at, [&](size_t next, const Vec3& end)
+						for (size_t next : m_endsAtBuilding[start.index])
 						{
-							const double sq = Detail::DistSq(at, end);
-							if (sq < best || (sq == best && next < nearest))
-							{
-								best    = sq;
-								nearest = next;
-							}
-						});
-						if (nearest < m_scene.rails.size())
-							visit(nearest);
+							if (!visit(next)) break;
+						}
 						break;
 					}
-
-					bool more = true;
-					m_looseEnds.ForNear(at, [&](size_t next, const Vec3& end)
+					case Port::Kind::Loose:
 					{
-						if (more && Detail::DistSq(at, end) <= limit)
-							more = visit(next);
-					});
-					break;
-				}
+						const Vec3&  at    = m_scene.rails[current].start;
+						const double limit = kJoinTolerance * kJoinTolerance;
+						if (m_laneTrack[current])
+						{
+							size_t nearest = m_scene.rails.size();
+							double best    = limit;
+							m_looseEnds.ForNear(at,
+							                    [&](size_t next, const Vec3& end)
+							                    {
+													const double sq = Detail::DistSq(at, end);
+													if (sq < best || (sq == best && next < nearest))
+													{
+														best    = sq;
+														nearest = next;
+													}
+												});
+							if (nearest < m_scene.rails.size()) visit(nearest);
+							break;
+						}
+
+						bool more = true;
+						m_looseEnds.ForNear(at,
+						                    [&](size_t next, const Vec3& end)
+						                    {
+												if (more && Detail::DistSq(at, end) <= limit) more = visit(next);
+											});
+						break;
+					}
 				}
 			}
 
-			out.rails = queue.size();
+			out.rails  = queue.size();
 			out.walked = std::move(queue);
 			return out;
 		}
@@ -449,7 +430,7 @@ namespace Waila::RailNetwork
 		// sits loose has no known branches.
 		Consumers FindConsumers(const Sources& upstream, size_t maxRails, size_t maxCrafters) const
 		{
-			Consumers out;
+			Consumers                  out;
 			std::vector<bool>          seen(m_scene.rails.size(), false);
 			std::vector<size_t>        queue;
 			std::unordered_set<size_t> found;
@@ -457,16 +438,14 @@ namespace Waila::RailNetwork
 			{
 				seen[used] = true;
 				// The crafter a walked rail feeds is the stretch's own, not a branch.
-				if (m_end[used].kind == Port::Kind::Building)
-					found.insert(m_end[used].index);
+				if (m_end[used].kind == Port::Kind::Building) found.insert(m_end[used].index);
 			}
 
 			auto branch = [&](const std::vector<size_t>& rails)
 			{
 				for (size_t next : rails)
 				{
-					if (seen[next])
-						continue;
+					if (seen[next]) continue;
 					if (queue.size() >= maxRails)
 					{
 						out.truncated = true;
@@ -487,8 +466,7 @@ namespace Waila::RailNetwork
 				const Port& start = m_start[used];
 				if (start.kind == Port::Kind::Socket)
 				{
-					if (const auto* rails = startingAt(m_scene.sockets[start.index]))
-						branch(*rails);
+					if (const auto* rails = startingAt(m_scene.sockets[start.index])) branch(*rails);
 				}
 				else if (start.kind == Port::Kind::Building && !m_scene.buildings[start.index].crafter)
 				{
@@ -501,11 +479,9 @@ namespace Waila::RailNetwork
 				const Port& end = m_end[queue[head]];
 				if (end.kind == Port::Kind::Socket)
 				{
-					if (const auto* rails = startingAt(m_scene.sockets[end.index]))
-						branch(*rails);
+					if (const auto* rails = startingAt(m_scene.sockets[end.index])) branch(*rails);
 				}
-				else if (end.kind == Port::Kind::Building && m_scene.buildings[end.index].crafter
-				         && !found.count(end.index))
+				else if (end.kind == Port::Kind::Building && m_scene.buildings[end.index].crafter && !found.count(end.index))
 				{
 					if (out.crafters.size() >= maxCrafters)
 					{
@@ -524,28 +500,27 @@ namespace Waila::RailNetwork
 		{
 			Port   port;
 			double best = kSocketTolerance * kSocketTolerance;
-			sockets.ForNear(at, [&](size_t i, const Vec3& socket)
-			{
-				const double sq = Detail::DistSq(at, socket);
-				if (sq <= best)
-				{
-					best       = sq;
-					port.kind  = Port::Kind::Socket;
-					port.index = i;
-				}
-			});
-			if (port.kind == Port::Kind::Socket)
-				return port;
+			sockets.ForNear(at,
+			                [&](size_t i, const Vec3& socket)
+			                {
+								const double sq = Detail::DistSq(at, socket);
+								if (sq <= best)
+								{
+									best       = sq;
+									port.kind  = Port::Kind::Socket;
+									port.index = i;
+								}
+							});
+			if (port.kind == Port::Kind::Socket) return port;
 
 			// The building whose grown bounds hold the end at port height, the
 			// nearest centre winning when bounds overlap.
 			for (size_t b = 0; b < m_scene.buildings.size(); ++b)
 			{
 				const Building& box = m_scene.buildings[b];
-				if (std::abs(at.x - box.origin.x) > box.extent.x + kBuildingMargin
-				 || std::abs(at.y - box.origin.y) > box.extent.y + kBuildingMargin
-				 || std::abs(at.z - box.origin.z) > box.extent.z + kBuildingMargin
-				 || at.z - box.floorZ > kMaxPortHeight)
+				if (std::abs(at.x - box.origin.x) > box.extent.x + kBuildingMargin ||
+				    std::abs(at.y - box.origin.y) > box.extent.y + kBuildingMargin ||
+				    std::abs(at.z - box.origin.z) > box.extent.z + kBuildingMargin || at.z - box.floorZ > kMaxPortHeight)
 					continue;
 
 				const double sq = Detail::DistSq(at, box.origin);
@@ -559,15 +534,15 @@ namespace Waila::RailNetwork
 			return port;
 		}
 
-		const Scene&                                          m_scene;
-		std::vector<Port>                                     m_start;
-		std::vector<Port>                                     m_end;
+		const Scene&                                              m_scene;
+		std::vector<Port>                                         m_start;
+		std::vector<Port>                                         m_end;
 		std::map<std::pair<size_t, int32_t>, std::vector<size_t>> m_endsAtPoint;
 		std::map<std::pair<size_t, int32_t>, std::vector<size_t>> m_startsAtPoint;
-		std::vector<std::vector<size_t>>                      m_endsAtBuilding;
-		std::vector<std::vector<size_t>>                      m_startsAtBuilding;
-		Detail::PointGrid                                     m_looseEnds;
-		std::vector<bool>                                     m_laneTrack;
+		std::vector<std::vector<size_t>>                          m_endsAtBuilding;
+		std::vector<std::vector<size_t>>                          m_startsAtBuilding;
+		Detail::PointGrid                                         m_looseEnds;
+		std::vector<bool>                                         m_laneTrack;
 	};
 
 	// ---- The machines attached to a rail ---------------------------------------
@@ -576,9 +551,9 @@ namespace Waila::RailNetwork
 	// two nodes, and a node lists the rails at its sockets.
 	enum class NodeKind : uint8_t
 	{
-		PassThrough,   // a pole, support or junction: rails meet there
-		Storage,       // storage or a station: items rest there, nothing is made
-		Machine,       // a producer or consumer: the network ends there
+		PassThrough, // a pole, support or junction: rails meet there
+		Storage,     // storage or a station: items rest there, nothing is made
+		Machine,     // a producer or consumer: the network ends there
 	};
 
 	// One rail at a node, by the node at its other end. A node with paired
@@ -587,10 +562,10 @@ namespace Waila::RailNetwork
 	struct NodeLink
 	{
 		uint64_t other = 0;
-		bool     in    = false;   // items come into the node on it
-		bool     out   = false;   // items leave the node on it
-		uint64_t rail  = 0;       // the rail itself, 0 when not known
-		uint64_t track = 0;       // the socket pair it is on here, 0 for a socket without one
+		bool     in    = false; // items come into the node on it
+		bool     out   = false; // items leave the node on it
+		uint64_t rail  = 0;     // the rail itself, 0 when not known
+		uint64_t track = 0;     // the socket pair it is on here, 0 for a socket without one
 	};
 
 	// What a machine node does with items, from its logistics type: a Producer
@@ -613,15 +588,15 @@ namespace Waila::RailNetwork
 
 	struct Attached
 	{
-		std::vector<uint64_t> upstream;     // machines whose output can reach the rail
-		std::vector<uint64_t> downstream;   // machines the rail's items can reach
-		std::vector<uint64_t> upstreamStorage;     // storage walked through upstream: its stock can leave on the rail
-		std::vector<uint64_t> downstreamStorage;   // storage walked through downstream
+		std::vector<uint64_t> upstream;          // machines whose output can reach the rail
+		std::vector<uint64_t> downstream;        // machines the rail's items can reach
+		std::vector<uint64_t> upstreamStorage;   // storage walked through upstream: its stock can leave on the rail
+		std::vector<uint64_t> downstreamStorage; // storage walked through downstream
 		// The storage an upstream machine's items reach the rail through: the
 		// first one the walk passed on its way back to the machine. Missing for
 		// a machine the walk reached without passing storage.
 		std::unordered_map<uint64_t, uint64_t> upstreamVia;
-		bool                  truncated = false;
+		bool                                   truncated = false;
 	};
 
 	// The machines attached to a rail: `from` are the nodes its items leave
@@ -637,24 +612,22 @@ namespace Waila::RailNetwork
 	// maxNodes nodes are read and maxMachines machines kept each way;
 	// truncated is set when either bites.
 	template <class Read>
-	Attached FindAttached(const std::vector<uint64_t>& from, const std::vector<uint64_t>& to, Read&& read,
-	                      size_t maxNodes, size_t maxMachines, uint64_t rail = 0)
+	Attached FindAttached(const std::vector<uint64_t>& from, const std::vector<uint64_t>& to, Read&& read, size_t maxNodes,
+	                      size_t maxMachines, uint64_t rail = 0)
 	{
-		Attached out;
+		Attached                               out;
 		std::unordered_map<uint64_t, NodeView> views;
-		auto view = [&](uint64_t node) -> const NodeView*
+		auto                                   view = [&](uint64_t node) -> const NodeView*
 		{
 			auto found = views.find(node);
-			if (found != views.end())
-				return &found->second;
+			if (found != views.end()) return &found->second;
 			if (views.size() >= maxNodes)
 			{
 				out.truncated = true;
 				return nullptr;
 			}
 			NodeView v;
-			if (!read(node, v))
-				return nullptr;
+			if (!read(node, v)) return nullptr;
 			return &views.emplace(node, std::move(v)).first->second;
 		};
 
@@ -663,17 +636,15 @@ namespace Waila::RailNetwork
 
 		// A seed that is a machine is kept, every other seed expanded. Every
 		// machine reached through a link is kept and not walked past.
-		auto walk = [&](const std::vector<Step>& seeds, bool upstream, std::vector<uint64_t>& machines,
-		                std::vector<uint64_t>& storage)
+		auto walk = [&](const std::vector<Step>& seeds, bool upstream, std::vector<uint64_t>& machines, std::vector<uint64_t>& storage)
 		{
-			std::set<Step> reached;    // a node, and the rail it was reached by
-			std::set<Step> expanded;   // a node, and the track it was walked from
-			std::vector<Step> queue;
-			std::unordered_map<uint64_t, uint64_t> via;   // a node, and the storage it was first reached through
-			auto keep = [&](uint64_t machine)
+			std::set<Step>                         reached;  // a node, and the rail it was reached by
+			std::set<Step>                         expanded; // a node, and the track it was walked from
+			std::vector<Step>                      queue;
+			std::unordered_map<uint64_t, uint64_t> via; // a node, and the storage it was first reached through
+			auto                                   keep = [&](uint64_t machine)
 			{
-				if (std::find(machines.begin(), machines.end(), machine) != machines.end())
-					return true;
+				if (std::find(machines.begin(), machines.end(), machine) != machines.end()) return true;
 				if (machines.size() >= maxMachines)
 				{
 					out.truncated = true;
@@ -681,8 +652,7 @@ namespace Waila::RailNetwork
 				}
 				machines.push_back(machine);
 				const auto through = via.find(machine);
-				if (upstream && through != via.end() && through->second)
-					out.upstreamVia.emplace(machine, through->second);
+				if (upstream && through != via.end() && through->second) out.upstreamVia.emplace(machine, through->second);
 				return true;
 			};
 			auto expand = [&](const Step& at, const NodeView& v)
@@ -697,8 +667,7 @@ namespace Waila::RailNetwork
 							track = link.track;
 							break;
 						}
-				if (!expanded.insert({ at.first, track }).second)
-					return;
+				if (!expanded.insert({ at.first, track }).second) return;
 				if (v.kind == NodeKind::Storage && std::find(storage.begin(), storage.end(), at.first) == storage.end())
 					storage.push_back(at.first);
 				uint64_t passed = 0;
@@ -707,8 +676,8 @@ namespace Waila::RailNetwork
 				else if (const auto through = via.find(at.first); through != via.end())
 					passed = through->second;
 				for (const NodeLink& link : v.links)
-					if ((!track || link.track == track) && (upstream ? link.in : link.out) && link.other
-						&& reached.insert({ link.other, link.rail }).second)
+					if ((!track || link.track == track) && (upstream ? link.in : link.out) && link.other &&
+					    reached.insert({ link.other, link.rail }).second)
 					{
 						queue.push_back({ link.other, link.rail });
 						via.emplace(link.other, passed);
@@ -717,26 +686,22 @@ namespace Waila::RailNetwork
 			for (const Step& seed : seeds)
 			{
 				const NodeView* v = view(seed.first);
-				if (!v)
-					continue;
+				if (!v) continue;
 				if (v->kind == NodeKind::Machine)
 				{
-					if (!keep(seed.first))
-						return;
+					if (!keep(seed.first)) return;
 					continue;
 				}
 				expand(seed, *v);
 			}
 			for (size_t i = 0; i < queue.size(); ++i)
 			{
-				const Step at = queue[i];
-				const NodeView* v = view(at.first);
-				if (!v)
-					continue;
+				const Step      at = queue[i];
+				const NodeView* v  = view(at.first);
+				if (!v) continue;
 				if (v->kind == NodeKind::Machine)
 				{
-					if (!keep(at.first))
-						return;
+					if (!keep(at.first)) return;
 					continue;
 				}
 				expand(at, *v);
@@ -759,19 +724,19 @@ namespace Waila::RailNetwork
 	// a consumer taking it. A machine found twice counts once.
 	struct FlowPart
 	{
-		uint64_t    building  = 0;
-		std::string item;               // the item's unique name
-		bool        source    = false;  // false: it takes the item
-		float       full      = -1.0f;  // items a minute running full out; negative when unread
-		float       now       = -1.0f;  // right now: a source's output (0 while stalled), a consumer's intake
-		                                // while it has a request open for the item (else 0); negative when unread
-		std::string name;               // the building's name, which the From/To lines group by
-		bool        storage = false;    // storage: it holds the item, it neither makes nor takes it
-		std::string via;                // a source: the name of the storage its items reach the rail through
-		bool        unrated = false;    // a source or consumer with no rate to read (a Cargo Receiver or Sender
-		                                // not yet seen sending): it is counted and named but adds to no total
-		float       stock   = 0.0f;     // storage: how many of the item it holds
-		bool        starved = false;    // a source: missing an input of its own and not output full
+		uint64_t    building = 0;
+		std::string item;            // the item's unique name
+		bool        source = false;  // false: it takes the item
+		float       full   = -1.0f;  // items a minute running full out; negative when unread
+		float       now    = -1.0f;  // right now: a source's output (0 while stalled), a consumer's intake
+									 // while it has a request open for the item (else 0); negative when unread
+		std::string name;            // the building's name, which the From/To lines group by
+		bool        storage = false; // storage: it holds the item, it neither makes nor takes it
+		std::string via;             // a source: the name of the storage its items reach the rail through
+		bool        unrated = false; // a source or consumer with no rate to read (a Cargo Receiver or Sender
+									 // not yet seen sending): it is counted and named but adds to no total
+		float stock   = 0.0f;        // storage: how many of the item it holds
+		bool  starved = false;       // a source: missing an input of its own and not output full
 	};
 
 	// A request a machine has open: the item it names, and whether it ships
@@ -784,30 +749,32 @@ namespace Waila::RailNetwork
 
 	// A request that ships the item out is the machine sending it, and takes
 	// nothing off the rail; only one that brings it in is a taker.
-	inline bool BringsIn(const OpenRequest& request) { return !request.store; }
+	inline bool BringsIn(const OpenRequest& request)
+	{
+		return !request.store;
+	}
 
 	// Whether a machine takes the item off the rail right now: it has a request
 	// open that brings the item in.
 	inline bool TakesItem(const std::vector<OpenRequest>& requests, const std::string& item)
 	{
-		return std::any_of(requests.begin(), requests.end(),
-			[&](const OpenRequest& r) { return BringsIn(r) && r.item == item; });
+		return std::any_of(requests.begin(), requests.end(), [&](const OpenRequest& r) { return BringsIn(r) && r.item == item; });
 	}
 
 	// The totals of one item, items a minute; negative when unknown.
 	struct ItemFlow
 	{
 		std::string item;
-		int32_t     sources   = 0;      // distinct machines making it
-		int32_t     consumers = 0;      // distinct machines taking it
-		float       output    = 0.0f;   // the sources' output, uncapped; orders the rows
-		float       max       = -1.0f;  // the sources' output at full speed, capped by the rail
-		float       min       = -1.0f;  // what the sources can make with the inputs they get now (a starved one counts 0), capped
-		float       now       = -1.0f;  // what moves: the sources' output right now (capped) or what the consumers requesting it want, the smaller
-		bool        judged    = false;  // consumers take it and their requests are read, so short_ means something
-		bool        short_    = false;  // the consumers requesting it right now want more than the rail can bring
-		float       shortBy   = 0.0f;   // when short_: how many items a minute the consumers requesting it now want over what the rail can bring
-		bool        plusUnknown = false; // makers and a Cargo Receiver bring it: max and now are the makers' part and "+?" more
+		int32_t     sources   = 0;     // distinct machines making it
+		int32_t     consumers = 0;     // distinct machines taking it
+		float       output    = 0.0f;  // the sources' output, uncapped; orders the rows
+		float       max       = -1.0f; // the sources' output at full speed, capped by the rail
+		float       min       = -1.0f; // what the sources can make with the inputs they get now (a starved one counts 0), capped
+		float       now = -1.0f; // what moves: the sources' output right now (capped) or what the consumers requesting it want, the smaller
+		bool        judged = false; // consumers take it and their requests are read, so short_ means something
+		bool        short_ = false; // the consumers requesting it right now want more than the rail can bring
+		float shortBy      = 0.0f; // when short_: how many items a minute the consumers requesting it now want over what the rail can bring
+		bool  plusUnknown  = false; // makers and a Cargo Receiver bring it: max and now are the makers' part and "+?" more
 	};
 
 	// Sums the parts into one flow per item that has a source, biggest output
@@ -838,20 +805,20 @@ namespace Waila::RailNetwork
 	{
 		struct Sum
 		{
-			ItemFlow flow;
-			bool     outputKnown = true;
-			bool     nowKnown    = true;
-			float    outputNow = 0.0f;   // the sources' output right now
-			float    outputMin = 0.0f;   // what the sources can make with the inputs they get now
-			float    takeNow  = 0.0f;
-			bool     held     = false;   // storage holds it
-			float    stock    = 0.0f;    // how much the storage upstream holds
-			int32_t  makers   = 0;       // buildings making it, with or without a rate read
-			bool     brought  = false;   // a source with no rate (a Cargo Receiver) brings it
+			ItemFlow                     flow;
+			bool                         outputKnown = true;
+			bool                         nowKnown    = true;
+			float                        outputNow   = 0.0f; // the sources' output right now
+			float                        outputMin   = 0.0f; // what the sources can make with the inputs they get now
+			float                        takeNow     = 0.0f;
+			bool                         held        = false; // storage holds it
+			float                        stock       = 0.0f;  // how much the storage upstream holds
+			int32_t                      makers      = 0;     // buildings making it, with or without a rate read
+			bool                         brought     = false; // a source with no rate (a Cargo Receiver) brings it
 			std::unordered_set<uint64_t> from, to;
 		};
 
-		std::vector<Sum> sums;
+		std::vector<Sum>                        sums;
 		std::unordered_map<std::string, size_t> index;
 		for (const FlowPart& part : parts)
 		{
@@ -867,13 +834,11 @@ namespace Waila::RailNetwork
 			if (part.storage)
 			{
 				sum.held = sum.held || part.source;
-				if (part.source)
-					sum.stock += (std::max)(0.0f, part.stock);
+				if (part.source) sum.stock += (std::max)(0.0f, part.stock);
 				continue;
 			}
 
-			if (!(part.source ? sum.from : sum.to).insert(part.building).second)
-				continue;
+			if (!(part.source ? sum.from : sum.to).insert(part.building).second) continue;
 
 			if (part.unrated)
 			{
@@ -887,7 +852,7 @@ namespace Waila::RailNetwork
 				if (part.full >= 0.0f)
 				{
 					sum.flow.output += part.full;
-					sum.outputMin   += part.starved ? 0.0f : part.full;
+					sum.outputMin += part.starved ? 0.0f : part.full;
 				}
 				else
 					sum.outputKnown = false;
@@ -913,8 +878,7 @@ namespace Waila::RailNetwork
 		for (Sum& sum : sums)
 		{
 			// An item nothing attached makes, brings or holds is not on the card.
-			if (sum.from.empty() && !sum.held)
-				continue;
+			if (sum.from.empty() && !sum.held) continue;
 
 			ItemFlow& flow = sum.flow;
 			flow.sources   = static_cast<int32_t>(sum.from.size());
@@ -931,11 +895,9 @@ namespace Waila::RailNetwork
 					// receiver adding an unknown amount, only what it carries.
 					const bool  unbounded = sum.brought && capacity < 0.0f;
 					const float bound     = sum.brought ? (capacity >= 0.0f ? capacity : 0.0f) : flow.max;
-					flow.short_ = flow.judged
-						&& (sum.makers > 0 ? !unbounded && sum.takeNow > bound
-						                   : sum.takeNow > 0.0f && !sum.brought && sum.stock <= 0.0f);
-					if (flow.short_)
-						flow.shortBy = sum.takeNow - bound;
+					flow.short_           = flow.judged && (sum.makers > 0 ? !unbounded && sum.takeNow > bound
+					                                                       : sum.takeNow > 0.0f && !sum.brought && sum.stock <= 0.0f);
+					if (flow.short_) flow.shortBy = sum.takeNow - bound;
 				}
 				// A receiver brings an unknown amount on top of the makers. With
 				// none, max and now are unknown ("?"), and min counts it as 0.
@@ -949,8 +911,7 @@ namespace Waila::RailNetwork
 			flows.push_back(std::move(flow));
 		}
 
-		std::stable_sort(flows.begin(), flows.end(),
-			[](const ItemFlow& a, const ItemFlow& b) { return a.output > b.output; });
+		std::stable_sort(flows.begin(), flows.end(), [](const ItemFlow& a, const ItemFlow& b) { return a.output > b.output; });
 		return flows;
 	}
 
@@ -962,9 +923,9 @@ namespace Waila::RailNetwork
 		bool        source = false;
 		std::string name;
 		std::string item;
-		std::string via;       // a source: the storage its items reach the rail through
-		bool        starved = false;   // a source: these are the ones missing an input; a kind with both is two rows
-		int32_t     count = 0;
+		std::string via;             // a source: the storage its items reach the rail through
+		bool        starved = false; // a source: these are the ones missing an input; a kind with both is two rows
+		int32_t     count   = 0;
 	};
 
 	// Sources first, the most buildings of an item's end first, otherwise in the
@@ -974,43 +935,42 @@ namespace Waila::RailNetwork
 	// item there.
 	inline std::vector<EndRow> GroupEnds(const std::vector<FlowPart>& parts, const std::unordered_set<std::string>& items)
 	{
-		std::unordered_set<std::string> made, taken;   // items some building makes, takes
+		std::unordered_set<std::string> made, taken; // items some building makes, takes
 		for (const FlowPart& part : parts)
 		{
-			if (!part.storage)
-				(part.source ? made : taken).insert(part.item);
+			if (!part.storage) (part.source ? made : taken).insert(part.item);
 		}
 
-		std::vector<EndRow> rows;
-		std::unordered_set<std::string> seen;   // end, item and building
+		std::vector<EndRow>             rows;
+		std::unordered_set<std::string> seen; // end, item and building
 		for (const FlowPart& part : parts)
 		{
-			if (!items.count(part.item))
-				continue;
-			if (part.storage && (part.source ? made : taken).count(part.item))
-				continue;
-			if (!seen.insert(std::string(part.source ? "from|" : "to|") + part.item + "|" + std::to_string(part.building)).second)
-				continue;
+			if (!items.count(part.item)) continue;
+			if (part.storage && (part.source ? made : taken).count(part.item)) continue;
+			if (!seen.insert(std::string(part.source ? "from|" : "to|") + part.item + "|" + std::to_string(part.building)).second) continue;
 
 			const std::string& via = part.source ? part.via : std::string();
-			auto row = std::find_if(rows.begin(), rows.end(), [&](const EndRow& r)
-				{ return r.source == part.source && r.item == part.item && r.name == part.name && r.via == via
-					&& r.starved == part.starved; });
+			auto               row = std::find_if(rows.begin(), rows.end(),
+			                                      [&](const EndRow& r)
+			                                      {
+										return r.source == part.source && r.item == part.item && r.name == part.name && r.via == via &&
+										       r.starved == part.starved;
+												  });
 			if (row == rows.end())
 			{
 				EndRow added;
-				added.source = part.source;
-				added.name   = part.name;
-				added.item   = part.item;
-				added.via    = via;
+				added.source  = part.source;
+				added.name    = part.name;
+				added.item    = part.item;
+				added.via     = via;
 				added.starved = part.starved;
 				rows.push_back(std::move(added));
 				row = rows.end() - 1;
 			}
 			++row->count;
 		}
-		std::stable_sort(rows.begin(), rows.end(), [](const EndRow& a, const EndRow& b)
-			{ return a.source != b.source ? a.source : a.count > b.count; });
+		std::stable_sort(rows.begin(), rows.end(),
+		                 [](const EndRow& a, const EndRow& b) { return a.source != b.source ? a.source : a.count > b.count; });
 		return rows;
 	}
 
@@ -1032,19 +992,14 @@ namespace Waila::RailNetwork
 		std::string line;
 		for (size_t i = 0; i < rows.size() && i < maxKinds; ++i)
 		{
-			if (i)
-				line += ", ";
+			if (i) line += ", ";
 			const size_t begin = line.size();
-			if (rows[i].count > 1)
-				line += std::to_string(rows[i].count) + "x ";
+			if (rows[i].count > 1) line += std::to_string(rows[i].count) + "x ";
 			line += rows[i].name;
-			if (spans)
-				spans->push_back({ begin, line.size(), rows[i].starved });
-			if (!rows[i].via.empty())
-				line += " via " + rows[i].via;
+			if (spans) spans->push_back({ begin, line.size(), rows[i].starved });
+			if (!rows[i].via.empty()) line += " via " + rows[i].via;
 		}
-		if (rows.size() > maxKinds)
-			line += ", +" + std::to_string(rows.size() - maxKinds) + " more";
+		if (rows.size() > maxKinds) line += ", +" + std::to_string(rows.size() - maxKinds) + " more";
 		return line;
 	}
 

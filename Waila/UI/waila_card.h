@@ -15,7 +15,6 @@ namespace Waila::UI
 		void Measure(const CardModel& model, float scale, float fontSize, float& outWidth, float& outHeight);
 
 		// Paints the card into `rect`. Render thread; `dl` must be this frame's list.
-		void Draw(IModLoaderImGui* ui, PluginDrawList dl, const CardModel& model,
-		          const Palette& pal, float scale, const Rect& rect);
+		void Draw(IModLoaderImGui* ui, PluginDrawList dl, const CardModel& model, const Palette& pal, float scale, const Rect& rect);
 	}
 }

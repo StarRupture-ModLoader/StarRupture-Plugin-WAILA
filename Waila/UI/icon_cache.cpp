@@ -24,12 +24,17 @@ namespace Waila::UI
 		UTexture2D* BrushTexture(const FSlateBrush& brush)
 		{
 			UObject* resource = brush.ResourceObject;
-			if (!resource || !UKismetSystemLibrary::IsValid(resource))
-				return nullptr;
+			if (!resource || !UKismetSystemLibrary::IsValid(resource)) return nullptr;
 
 			bool isTexture = false;
-			try { isTexture = resource->IsA(UTexture2D::StaticClass()); }
-			catch (...) { return nullptr; }
+			try
+			{
+				isTexture = resource->IsA(UTexture2D::StaticClass());
+			}
+			catch (...)
+			{
+				return nullptr;
+			}
 
 			return isTexture ? static_cast<UTexture2D*>(resource) : nullptr;
 		}
@@ -39,8 +44,7 @@ namespace Waila::UI
 		PluginImageId ResolveBrush(const FSlateBrush* brush)
 		{
 			IPluginImages* images = Images();
-			if (!images || !brush)
-				return 0;
+			if (!images || !brush) return 0;
 
 			UTexture2D* tex = BrushTexture(*brush);
 			return tex ? images->FromTexture(GetSelf(), tex) : 0;
@@ -64,30 +68,32 @@ namespace Waila::UI
 
 	PluginImageId Icons::ForBuilding(UCrBuildingData* building)
 	{
-		if (!Images() || !building || !UKismetSystemLibrary::IsValid(building))
-			return 0;
+		if (!Images() || !building || !UKismetSystemLibrary::IsValid(building)) return 0;
 		return ResolveBrush(Fields::IconOf(building));
 	}
 
 	PluginImageId Icons::ForItem(UAuItemDataBase* item)
 	{
-		if (!Images() || !item || !UKismetSystemLibrary::IsValid(item))
-			return 0;
+		if (!Images() || !item || !UKismetSystemLibrary::IsValid(item)) return 0;
 		return ResolveBrush(Fields::IconOf(item));
 	}
 
 	PluginImageId Icons::ForItemClass(UClass* itemClass)
 	{
-		if (!Images() || !itemClass)
-			return 0;
+		if (!Images() || !itemClass) return 0;
 
 		UObject* cdo = itemClass->ClassDefaultObject;
-		if (!cdo)
-			return 0;
+		if (!cdo) return 0;
 
 		bool isItem = false;
-		try { isItem = cdo->IsA(UAuItemDataBase::StaticClass()); }
-		catch (...) { return 0; }
+		try
+		{
+			isItem = cdo->IsA(UAuItemDataBase::StaticClass());
+		}
+		catch (...)
+		{
+			return 0;
+		}
 
 		return isItem ? ForItem(static_cast<UAuItemDataBase*>(cdo)) : 0;
 	}

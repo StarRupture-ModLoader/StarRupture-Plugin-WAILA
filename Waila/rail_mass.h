@@ -9,7 +9,13 @@
 struct IPluginSelf;
 struct IPluginHookScanner;
 
-namespace SDK { class AActor; class UAuItemDataBase; class UAuItemRecipeData; class UCrBuildingData; }
+namespace SDK
+{
+	class AActor;
+	class UAuItemDataBase;
+	class UAuItemRecipeData;
+	class UCrBuildingData;
+}
 
 // Reads the game's drone logistics from its Mass simulation, which holds every
 // rail and building of the save whether or not its actor is loaded: a rail
@@ -24,7 +30,10 @@ namespace SDK { class AActor; class UAuItemDataBase; class UAuItemRecipeData; cl
 // what it feeds: the sources, the max, the names of the buildings at the
 // rail's ends, keeping a lane's tracks apart, the stock lines, or the
 // buildings named behind a request.
-namespace Waila { struct StoredItemEntry; }
+namespace Waila
+{
+	struct StoredItemEntry;
+}
 
 namespace Waila::RailMass
 {
@@ -60,10 +69,10 @@ namespace Waila::RailMass
 	struct CrafterState
 	{
 		bool                    isCrafter = false;
-		SDK::UAuItemRecipeData* recipe    = nullptr;   // valid only in the tick it was read
+		SDK::UAuItemRecipeData* recipe    = nullptr; // valid only in the tick it was read
 		float                   speed     = 0.0f;
-		bool                    stalled   = false;     // missing items or output full
-		bool                    starved   = false;     // missing items and not output full, as the machine card's "Starved"
+		bool                    stalled   = false; // missing items or output full
+		bool                    starved   = false; // missing items and not output full, as the machine card's "Starved"
 	};
 
 	// Game thread only. False when the reader is unavailable or a read faulted;

@@ -11,8 +11,7 @@ using namespace SDK;
 
 namespace Waila
 {
-	void ReadStoredItems(const FCrItemsStorageContainer* container,
-	                     std::vector<StoredItemEntry>& items, int32_t& usedSlots)
+	void ReadStoredItems(const FCrItemsStorageContainer* container, std::vector<StoredItemEntry>& items, int32_t& usedSlots)
 	{
 		// The list is deduplicated by item type, so its size counts the *kinds*
 		// held — 1 for a depot full of a single item. Occupied slots have to be
@@ -22,16 +21,15 @@ namespace Waila
 		const Fields::StructArray slots(Fields::StorageItems.In(container), Fields::StorageItemSize);
 		for (int32_t i = 0; i < slots.Num(); ++i)
 		{
-			const uint8_t* slot = slots.At(i);
-			const void* simple  = Fields::SlotItem.In(slot);
-			const int32_t count = Fields::ValueOr<int32_t>(Fields::SimpleItemCount, simple);
-			if (Fields::ValueOr<bool>(Fields::SlotDisabled, slot) || count <= 0)
-				continue;
+			const uint8_t* slot   = slots.At(i);
+			const void*    simple = Fields::SlotItem.In(slot);
+			const int32_t  count  = Fields::ValueOr<int32_t>(Fields::SimpleItemCount, simple);
+			if (Fields::ValueOr<bool>(Fields::SlotDisabled, slot) || count <= 0) continue;
 
 			++usedSlots;
 
-			std::string uniqueName;
-			std::string displayName;
+			std::string      uniqueName;
+			std::string      displayName;
 			UAuItemDataBase* itemData = Fields::ValueOr<UAuItemDataBase*>(Fields::SimpleItemData, simple, nullptr);
 			if (itemData && UKismetSystemLibrary::IsValid(itemData))
 			{
@@ -63,16 +61,14 @@ namespace Waila
 
 	bool StorageDetector::IsStorage(AActor* actor)
 	{
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ACrStorage::StaticClass());
 	}
 
 	bool StorageDetector::GetStorageInfo(AActor* actor, StorageInfo& outInfo)
 	{
-		if (!IsStorage(actor))
-			return false;
+		if (!IsStorage(actor)) return false;
 
 		ACrBuildingActorBase* building = static_cast<ACrBuildingActorBase*>(actor);
 
@@ -88,8 +84,8 @@ namespace Waila
 		}
 
 		// Probe for CrBuildingMainStorageComponent
-		UCrBuildingMainStorageComponent* mainStorage = static_cast<UCrBuildingMainStorageComponent*>(
-			building->GetComponentByClass(UCrBuildingMainStorageComponent::StaticClass()));
+		UCrBuildingMainStorageComponent* mainStorage =
+			static_cast<UCrBuildingMainStorageComponent*>(building->GetComponentByClass(UCrBuildingMainStorageComponent::StaticClass()));
 
 		if (mainStorage)
 		{
@@ -124,7 +120,8 @@ namespace Waila
 
 		if (capacitySource)
 		{
-			outInfo.maxCapacity = Fields::ValueOr<int32>(Fields::GridColumns, capacitySource) * Fields::ValueOr<int32>(Fields::GridRows, capacitySource);
+			outInfo.maxCapacity =
+				Fields::ValueOr<int32>(Fields::GridColumns, capacitySource) * Fields::ValueOr<int32>(Fields::GridRows, capacitySource);
 		}
 
 		return true;

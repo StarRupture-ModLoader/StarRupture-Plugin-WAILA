@@ -6,13 +6,41 @@
 IPluginSelf* GetSelf();
 
 // Convenience wrappers used by implementation files
-inline IPluginHooks*   GetHooks()   { auto* s = GetSelf(); return s ? s->hooks   : nullptr; }
-inline IPluginConfig*  GetConfig()  { auto* s = GetSelf(); return s ? s->config  : nullptr; }
+inline IPluginHooks* GetHooks()
+{
+	auto* s = GetSelf();
+	return s ? s->hooks : nullptr;
+}
+inline IPluginConfig* GetConfig()
+{
+	auto* s = GetSelf();
+	return s ? s->config : nullptr;
+}
 
 // Convenience macros for logging
 // do/while(0), so a following `else` binds to the caller's `if`, not the logger check.
-#define LOG_TRACE(format, ...) do { if (auto s = GetSelf()) s->logger->Trace(s, format, ##__VA_ARGS__); } while (0)
-#define LOG_DEBUG(format, ...) do { if (auto s = GetSelf()) s->logger->Debug(s, format, ##__VA_ARGS__); } while (0)
-#define LOG_INFO(format, ...)  do { if (auto s = GetSelf()) s->logger->Info (s, format, ##__VA_ARGS__); } while (0)
-#define LOG_WARN(format, ...)  do { if (auto s = GetSelf()) s->logger->Warn (s, format, ##__VA_ARGS__); } while (0)
-#define LOG_ERROR(format, ...) do { if (auto s = GetSelf()) s->logger->Error(s, format, ##__VA_ARGS__); } while (0)
+#define LOG_TRACE(format, ...)                                                                                                             \
+	do                                                                                                                                     \
+	{                                                                                                                                      \
+		if (auto s = GetSelf()) s->logger->Trace(s, format, ##__VA_ARGS__);                                                                \
+	} while (0)
+#define LOG_DEBUG(format, ...)                                                                                                             \
+	do                                                                                                                                     \
+	{                                                                                                                                      \
+		if (auto s = GetSelf()) s->logger->Debug(s, format, ##__VA_ARGS__);                                                                \
+	} while (0)
+#define LOG_INFO(format, ...)                                                                                                              \
+	do                                                                                                                                     \
+	{                                                                                                                                      \
+		if (auto s = GetSelf()) s->logger->Info(s, format, ##__VA_ARGS__);                                                                 \
+	} while (0)
+#define LOG_WARN(format, ...)                                                                                                              \
+	do                                                                                                                                     \
+	{                                                                                                                                      \
+		if (auto s = GetSelf()) s->logger->Warn(s, format, ##__VA_ARGS__);                                                                 \
+	} while (0)
+#define LOG_ERROR(format, ...)                                                                                                             \
+	do                                                                                                                                     \
+	{                                                                                                                                      \
+		if (auto s = GetSelf()) s->logger->Error(s, format, ##__VA_ARGS__);                                                                \
+	} while (0)

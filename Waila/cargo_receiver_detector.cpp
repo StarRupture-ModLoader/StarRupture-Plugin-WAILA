@@ -12,16 +12,14 @@ namespace Waila
 {
 	bool CargoReceiverDetector::IsReceiver(AActor* actor)
 	{
-		if (!actor || !UKismetSystemLibrary::IsValid(actor))
-			return false;
+		if (!actor || !UKismetSystemLibrary::IsValid(actor)) return false;
 
 		return actor->IsA(ACrItemReceiverBuilding::StaticClass());
 	}
 
 	bool CargoReceiverDetector::GetReceiverInfo(AActor* actor, CargoReceiverInfo& outInfo)
 	{
-		if (!IsReceiver(actor))
-			return false;
+		if (!IsReceiver(actor)) return false;
 
 		ACrBuildingActorBase* building = static_cast<ACrBuildingActorBase*>(actor);
 
@@ -36,7 +34,8 @@ namespace Waila
 		}
 
 		// Read storage contents via the shared pattern-scanned function
-		UCrBuildingItemStorageComponent* itemStorage = Fields::ValueOr<UCrBuildingItemStorageComponent*>(Fields::ItemStorage, building, nullptr);
+		UCrBuildingItemStorageComponent* itemStorage =
+			Fields::ValueOr<UCrBuildingItemStorageComponent*>(Fields::ItemStorage, building, nullptr);
 		if (itemStorage)
 		{
 			auto fnGetContainer = Waila::Functions::GetStoredItemsContainerInternal();
@@ -56,7 +55,8 @@ namespace Waila
 				}
 			}
 
-			outInfo.maxCapacity = Fields::ValueOr<int32>(Fields::GridColumns, itemStorage) * Fields::ValueOr<int32>(Fields::GridRows, itemStorage);
+			outInfo.maxCapacity =
+				Fields::ValueOr<int32>(Fields::GridColumns, itemStorage) * Fields::ValueOr<int32>(Fields::GridRows, itemStorage);
 		}
 
 		return true;
