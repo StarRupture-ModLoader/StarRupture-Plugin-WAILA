@@ -160,7 +160,7 @@ Engine tick → WailaUIManager::Tick()
 
 ## License
 
-This project is provided as-is for modding purposes. See the StarRupture ModLoader documentation for distribution terms.
+MIT License. Copyright (c) 2026 AlienXAXS and Good Stuff Software. See [LICENSE](LICENSE).
 
 ## Reporting Bugs
 
