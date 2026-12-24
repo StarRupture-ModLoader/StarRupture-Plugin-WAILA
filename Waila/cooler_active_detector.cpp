@@ -11,6 +11,9 @@ using namespace SDK;
 
 namespace Waila
 {
+	// The early return below is on purpose, so the code after it is unreachable.
+#pragma warning(push)
+#pragma warning(disable : 4702)
 	bool CoolerActiveDetector::IsCoolerActive(AActor* actor)
 	{
 		// Disable cooler detection for now, it doesnt work as expected.
@@ -21,6 +24,7 @@ namespace Waila
 
 		return actor->IsA(ABP_CoolerActive_C::StaticClass());
 	}
+#pragma warning(pop)
 
 	bool CoolerActiveDetector::GetCoolerActiveInfo(AActor* actor, CoolerActiveInfo& outInfo)
 	{
