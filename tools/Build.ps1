@@ -9,6 +9,9 @@
            the unit tests always. It also runs tools\check-source.ps1, which reports
            findings without failing the build.
 
+  Release and -Strict builds run tools\format-check.ps1 (every source file against
+  .clang-format) first and fail on a finding. Without clang-format it is skipped.
+
   Both modes stamp the version with /p:ModLoaderBuildTag=<Version> and verify the
   version string is inside the DLL.
 
@@ -30,6 +33,9 @@
   Level4 warnings, as errors, on this plugin's own files (SDK sources stay quiet).
   Opt-in in either mode; off by default.
 
+.PARAMETER ClangFormat
+  Path to clang-format.exe for the format check. Default: the one on PATH.
+
 .PARAMETER SkipTests
   Skip the unit tests.
 
@@ -44,6 +50,7 @@ param(
     [string]$GameSdkRoot,
     [string]$PluginSdkRoot,
     [switch]$Strict,
+    [string]$ClangFormat,
     [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
@@ -63,6 +70,11 @@ if ($Mode -eq 'Release' -and $Version -match '-dev') {
 if ($Mode -eq 'Release') {
     Write-Host '--- Hygiene (report only)'
     & (Join-Path $PSScriptRoot 'check-source.ps1')
+}
+if ($Mode -eq 'Release' -or $Strict) {
+    Write-Host '--- Format'
+    & (Join-Path $PSScriptRoot 'format-check.ps1') -ClangFormat $ClangFormat
+    if ($LASTEXITCODE -ne 0) { Write-Host 'FAIL: format check found problems'; exit 1 }
 }
 
 $msbuild = (Get-Command msbuild -ErrorAction SilentlyContinue).Source
