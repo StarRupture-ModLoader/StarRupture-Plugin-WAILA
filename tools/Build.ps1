@@ -12,6 +12,8 @@
   Release and -Strict builds run tools\format-check.ps1 (every source file against
   .clang-format) first and fail on a finding. Without clang-format it is skipped.
 
+  Release also fails on a PLUGINCL004 warning (a stale PluginGameBuiltCL).
+
   Both modes stamp the version with /p:ModLoaderBuildTag=<Version> and verify the
   version string is inside the DLL.
 
@@ -20,7 +22,8 @@
 
 .PARAMETER Version
   The label stamped into the DLL. Defaults to the contents of the root `version` file,
-  or "dev" without one. Release refuses a label containing "-dev".
+  or "dev" without one. Release refuses "dev" and any label containing "-dev", so
+  pass -Version for a Release build.
 
 .PARAMETER GameSdkRoot
   Game SDK checkout (/p:GameSDKRoot). Default: as Shared.props picks it.
@@ -62,7 +65,7 @@ if (-not $Version) {
     $versionFile = Join-Path $repo 'version'
     $Version = if (Test-Path -LiteralPath $versionFile) { (Get-Content -LiteralPath $versionFile -Raw).Trim() } else { 'dev' }
 }
-if ($Mode -eq 'Release' -and $Version -match '-dev') {
+if ($Mode -eq 'Release' -and ($Version -eq 'dev' -or $Version -match '-dev')) {
     Write-Host "refused: Release mode will not stamp the dev label '$Version'. Pass -Version <release label>."
     exit 1
 }
@@ -96,8 +99,9 @@ $target = if ($Mode -eq 'Dev') { 'Build' } else { 'Rebuild' }
 
 Write-Host "MODE=$Mode VERSION=$Version TARGET=$target STRICT=$([bool]$Strict)"
 
-& $msbuild StarRupture-Plugin-Waila.sln "/t:$target" '/p:Configuration=Client Release' @props
+& $msbuild StarRupture-Plugin-Waila.sln "/t:$target" '/p:Configuration=Client Release' @props | Tee-Object -Variable buildOutput | Out-Host
 if ($LASTEXITCODE -ne 0) { Write-Host 'BUILDFAIL'; exit 1 }
+if ($Mode -eq 'Release' -and ($buildOutput -match 'PLUGINCL004')) { Write-Host 'FAIL: PLUGINCL004 in the build output'; exit 1 }
 
 $dll = Join-Path $repo 'build\Client Release\Plugins\Waila.dll'
 $text = [System.Text.Encoding]::GetEncoding('iso-8859-1').GetString([System.IO.File]::ReadAllBytes($dll))

@@ -262,4 +262,4 @@ For actual plugin development with game modification, see:
 
 ## License
 
-This example plugin is provided as-is for educational purposes.
+MIT. See [LICENSE](../LICENSE).

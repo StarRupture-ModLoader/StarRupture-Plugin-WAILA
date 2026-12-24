@@ -1,13 +1,12 @@
-# Doxygen configuration for WAILA. Run `doxygen Doxyfile` from the repo root,
-# after creating the docs folder. Our plugin and test sources are documented;
-# the SDK submodules and build output are left out.
+# Doxygen configuration for WAILA. Run `doxygen Doxyfile` from the repo root;
+# the pages land in build/docs. Our plugin sources are documented; tests, the SDK
+# submodules and build output are left out.
 
 PROJECT_NAME           = "WAILA"
 PROJECT_BRIEF          = "Look-at info cards for StarRupture"
-OUTPUT_DIRECTORY       = docs/api
+OUTPUT_DIRECTORY       = build
 INPUT                  = README.md \
-                         Waila \
-                         Tests
+                         Waila
 FILE_PATTERNS          = *.h *.cpp
 RECURSIVE              = YES
 EXCLUDE                = "StarRupture SDK" \
@@ -21,7 +20,7 @@ JAVADOC_AUTOBRIEF      = YES
 QT_AUTOBRIEF           = YES
 TAB_SIZE               = 4
 GENERATE_HTML          = YES
-HTML_OUTPUT            = html
+HTML_OUTPUT            = docs
 GENERATE_LATEX         = NO
 SOURCE_BROWSER         = YES
 HAVE_DOT               = NO

@@ -10,7 +10,8 @@
   Exits 0 with a one-line summary when clean.
 
   clang-format is taken from -ClangFormat, then from PATH. When it is not installed
-  (a fresh clone, CI) the check prints "skipped" and exits 0.
+  (a fresh clone, CI) the check prints "skipped" and exits 0. A -ClangFormat path
+  that does not exist fails.
 
 .PARAMETER ClangFormat
   Path to clang-format.exe. Default: the one on PATH.
@@ -25,9 +26,13 @@ $ErrorActionPreference = 'Continue'
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 
+if ($ClangFormat -and -not (Test-Path -LiteralPath $ClangFormat -PathType Leaf)) {
+    Write-Host "format-check: -ClangFormat '$ClangFormat' does not exist"
+    exit 1
+}
 $tool = $null
-if ($ClangFormat -and (Test-Path -LiteralPath $ClangFormat -PathType Leaf)) { $tool = $ClangFormat }
-elseif (-not $ClangFormat) { $tool = (Get-Command clang-format -ErrorAction SilentlyContinue).Source }
+if ($ClangFormat) { $tool = $ClangFormat }
+else { $tool = (Get-Command clang-format -ErrorAction SilentlyContinue).Source }
 if (-not $tool) { Write-Host 'format-check: skipped, clang-format not found'; exit 0 }
 
 $source = '\.(c|cc|cpp|h|hpp|inl)$'
