@@ -241,7 +241,7 @@ namespace Waila::UI
 		float FlowGroupWidth(const CardModel& m, const FlowMetrics& f)
 		{
 			float w = f.ringD + kGap + kArrowW + kGap + f.tailW;
-			if (!m.inputs.empty()) w += f.slotW + kGap + kArrowW + kGap;
+			if (!m.inputs.empty() || !m.hasOutput) w += f.slotW + kGap + kArrowW + kGap;
 			if (m.hasOutput) w += f.outD + kGap;
 			return w;
 		}
@@ -596,8 +596,8 @@ namespace Waila::UI
 				}
 			}
 
-			// A machine that takes nothing starts at its ring.
-			if (!m.inputs.empty())
+			// A machine that makes something from nothing starts at its ring.
+			if (!m.inputs.empty() || !m.hasOutput)
 			{
 				x += (f.slotW + kGap) * s;
 

@@ -69,6 +69,7 @@ namespace Waila::Fields
 	inline auto FragMissingItems = WAILA_FIELD(FCrCraftingFragment, bIsMissingItems);
 	inline auto FragOutputFull   = WAILA_FIELD(FCrCraftingFragment, bOutputFull);
 	inline auto FragSelected     = WAILA_FIELD(FCrCraftingFragment, SelectedRecipe);
+	inline auto FragCurrent      = WAILA_FIELD(FCrCraftingFragment, CurrentRecipe);
 	inline auto FragSpeed        = WAILA_FIELD(FCrCraftingFragment, CraftingSpeed);
 
 	// Drone rails
@@ -340,13 +341,15 @@ namespace Waila::Fields
 	}
 
 	// The recipe a crafter is on: the queued one, else the one the player picked,
-	// or null when there is neither. ItemsToCraft is empty while a crafter waits
-	// for input (seen on every crafter just after a save loads); the fragment
-	// still holds the picked recipe (INFERRED).
+	// else the fragment's current one, or null when there is none. ItemsToCraft is
+	// empty while a crafter waits for input (seen on every crafter just after a
+	// save loads); the fragment still holds the recipe (INFERRED).
 	inline SDK::UAuItemRecipeData* RecipeOf(const QueuedCraft& first, const SDK::FCrCraftingFragment* fragment)
 	{
 		if (first.recipe || !fragment) return first.recipe;
-		return static_cast<SDK::UAuItemRecipeData*>(ValueOr<SDK::UCrItemRecipeData*>(FragSelected, fragment, nullptr));
+		auto* recipe = ValueOr<SDK::UCrItemRecipeData*>(FragSelected, fragment, nullptr);
+		if (!recipe) recipe = ValueOr<SDK::UCrItemRecipeData*>(FragCurrent, fragment, nullptr);
+		return static_cast<SDK::UAuItemRecipeData*>(recipe);
 	}
 
 	// Counts a placement sockets component's sockets, and those in use.
