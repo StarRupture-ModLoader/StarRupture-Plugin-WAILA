@@ -111,7 +111,7 @@ Write-Host "DLL version string '$Version': present"
 Write-Host "DLL md5: $((Get-FileHash -LiteralPath $dll -Algorithm MD5).Hash)"
 
 if (-not $SkipTests) {
-    $covered = @('Waila\rail_network.h', 'Waila\package_rates.h',
+    $covered = @('Waila\rail_network.h', 'Waila\package_rates.h', 'Waila\machine_state.h',
                  'Tests\RailNetworkTests\RailNetworkTests.vcxproj', 'Tests\RailNetworkTests\rail_network_tests.cpp',
                  'Tests\RailNetworkTests\fixtures\supermagnet-platform.txt')
     $sha = [System.Security.Cryptography.SHA1]::Create()

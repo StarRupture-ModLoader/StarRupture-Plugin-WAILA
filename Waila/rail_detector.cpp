@@ -127,21 +127,13 @@ namespace Waila
 			const FCrCraftingFragment* frag = nullptr;
 			if (auto fnGetFrag = Waila::Functions::GetCraftingFragment()) frag = fnGetFrag(comp);
 
-			// ItemsToCraft is empty while a crafter waits for input (seen on every
-			// crafter just after a save loads); the fragment still holds the recipe
-			// the player picked (INFERRED).
 			const Fields::QueuedCraft first  = Fields::FirstQueuedCraft(comp);
-			const bool                queued = first.recipe != nullptr;
-
-			UAuItemRecipeData* recipe =
-				queued ? first.recipe
-				: frag ? static_cast<UAuItemRecipeData*>(Fields::ValueOr<UCrItemRecipeData*>(Fields::FragSelected, frag, nullptr))
-				       : nullptr;
+			UAuItemRecipeData*        recipe = Fields::RecipeOf(first, frag);
 			if (!recipe) return false;
 
 			const FCrCraftingSettings* settings = Fields::CraftingSettings.In(crafter);
 			out.recipe                          = recipe;
-			out.outputCount                     = queued ? first.outputCount : 0;
+			out.outputCount                     = first.outputCount;
 			out.speed = frag ? Fields::ValueOr<float>(Fields::FragSpeed, frag) : Fields::ValueOr<float>(Fields::SettingsSpeed, settings);
 			return true;
 		}

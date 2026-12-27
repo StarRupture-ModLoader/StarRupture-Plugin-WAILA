@@ -1,5 +1,6 @@
 - Feature checks by game name no longer depend on the name's capitals.
 - Go To Target (middle mouse, same as ping): marks the building you aim at in Go to item, with the item it makes.
 - Fixes: on the rail card, a machine that ships an item out no longer counts as taking it. Sulfuric Acid no longer shows the Battery icon.
+- Fixes: the card of a drill or extractor shows what it is doing and what it makes, instead of "No recipe set".
 - Needs Mod Loader 1.24.0 or newer.
 - Cargo Sender card: needs Mod Loader 1.27.0 or newer. Older loaders leave the card off.

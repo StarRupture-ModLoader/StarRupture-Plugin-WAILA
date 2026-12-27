@@ -1,5 +1,6 @@
 #include "card_model.h"
 #include "icon_cache.h"
+#include "machine_state.h"
 #include "ui_draw.h"
 #include "waila_fields.h"
 
@@ -97,7 +98,8 @@ namespace Waila::UI
 	{
 		BeginCard(out, Accent::Crafter, info.crafterClass, info.buildingDesc, info.buildingData);
 
-		const bool idle = info.currentRecipe == "(idle)" || info.recipeInputs.empty();
+		const MachineState state = MachineStateOf(info.currentRecipe != "(idle)", info.bNoPower, info.bOutputFull, info.bMissingItems);
+		const bool         idle  = state == MachineState::NoRecipe;
 
 		const std::string recipeName = info.currentRecipeDisplayName.empty() ? info.currentRecipe : info.currentRecipeDisplayName;
 
@@ -124,21 +126,13 @@ namespace Waila::UI
 
 		// A stop the game reports for another reason comes first; then output full,
 		// the more actionable of the two item stalls.
-		if (info.bNoPower)
-		{
-			out.status     = Health::Bad;
+		out.status = Health::Bad;
+		if (state == MachineState::NoPower)
 			out.statusText = "No power";
-		}
-		else if (info.bOutputFull)
-		{
-			out.status     = Health::Bad;
+		else if (state == MachineState::OutputFull)
 			out.statusText = "Output full";
-		}
-		else if (info.bMissingItems)
-		{
-			out.status     = Health::Bad;
+		else if (state == MachineState::Starved)
 			out.statusText = "Starved";
-		}
 		else
 		{
 			out.status     = Health::Good;

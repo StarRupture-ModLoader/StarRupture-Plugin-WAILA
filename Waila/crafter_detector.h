@@ -42,7 +42,7 @@ namespace Waila
 		std::string crafterName;                // Actor display name (internal, not shown in UI)
 		std::string crafterClass;               // Localized building name (e.g. "Furnace")
 		std::string buildingDesc;               // Localized building description
-		std::string currentRecipe;              // UniqueItemName of first queued recipe, or "(idle)"
+		std::string currentRecipe;              // UniqueItemName of the queued or picked recipe, or "(idle)"
 		std::string currentRecipeDisplayName;   // Localized item display name
 		float       craftingProgress   = 0.f;   // 0.0 - 1.0
 		float       craftingSpeed      = 1.f;   // CraftingSettings.CraftingSpeed multiplier
@@ -55,7 +55,7 @@ namespace Waila
 		bool        bNoPower           = false; // the building reports ECrBuildingState::NoElectricity
 
 		// Recipe inputs and output, in the order the recipe declares them.
-		// Empty while the crafter is idle.
+		// The inputs are empty with no recipe, and for a recipe that takes none.
 		std::vector<RecipeItemEntry> recipeInputs;
 		RecipeItemEntry              recipeOutput;
 

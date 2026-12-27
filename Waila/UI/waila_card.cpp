@@ -240,7 +240,8 @@ namespace Waila::UI
 		// lands on the same pixel on most machines and only the card's right edge moves.
 		float FlowGroupWidth(const CardModel& m, const FlowMetrics& f)
 		{
-			float w = f.slotW + kGap + kArrowW + kGap + f.ringD + kGap + kArrowW + kGap + f.tailW;
+			float w = f.ringD + kGap + kArrowW + kGap + f.tailW;
+			if (!m.inputs.empty()) w += f.slotW + kGap + kArrowW + kGap;
 			if (m.hasOutput) w += f.outD + kGap;
 			return w;
 		}
@@ -595,10 +596,14 @@ namespace Waila::UI
 				}
 			}
 
-			x += (f.slotW + kGap) * s;
+			// A machine that takes nothing starts at its ring.
+			if (!m.inputs.empty())
+			{
+				x += (f.slotW + kGap) * s;
 
-			Draw::Arrow(ui, dl, x + kArrowW * s * 0.5f, cy, kArrowW * s * 0.8f, pal.textFaint, 1.6f * s);
-			x += (kArrowW + kGap) * s;
+				Draw::Arrow(ui, dl, x + kArrowW * s * 0.5f, cy, kArrowW * s * 0.8f, pal.textFaint, 1.6f * s);
+				x += (kArrowW + kGap) * s;
+			}
 
 			// ── The building, wearing its own progress ───────────────────────
 			const float ringR = f.ringD * 0.5f * s;

@@ -192,13 +192,20 @@ namespace Waila
 
 		if (comp)
 		{
-			const Fields::QueuedCraft first = Fields::FirstQueuedCraft(comp);
+			// pattern: UCrCraftingComponent::GetCraftingFragment
+			// 48 89 5C 24 ?? 57 48 83 EC ?? 48 8B 99 ...
+			auto                       fnGetFrag = Waila::Functions::GetCraftingFragment();
+			const FCrCraftingFragment* frag      = fnGetFrag ? fnGetFrag(comp) : nullptr;
 
-			if (first.recipe)
+			const Fields::QueuedCraft first  = Fields::FirstQueuedCraft(comp);
+			UAuItemRecipeData*        recipe = Fields::RecipeOf(first, frag);
+
+			if (recipe)
 			{
-				outInfo.recipeBuildTime   = Fields::ValueOr<float>(Fields::RecipeBuildTime, first.recipe);
-				outInfo.recipeOutputCount = first.outputCount > 0 ? first.outputCount : Fields::RecipeOutputCount(first.recipe);
-				UAuItemDataBase* itemData = first.recipe->GetItemDataBase();
+				activeRecipe              = recipe;
+				outInfo.recipeBuildTime   = Fields::ValueOr<float>(Fields::RecipeBuildTime, recipe);
+				outInfo.recipeOutputCount = first.outputCount > 0 ? first.outputCount : Fields::RecipeOutputCount(recipe);
+				UAuItemDataBase* itemData = recipe->GetItemDataBase();
 				if (itemData)
 				{
 					outInfo.currentRecipe            = Fields::UniqueNameOf(itemData);
@@ -208,9 +215,6 @@ namespace Waila
 				// Recipe inputs and output. The have-counts come from the crafter's
 				// own input store, so a starved machine can be spotted without
 				// opening it.
-				UAuItemRecipeData* recipe = first.recipe;
-				activeRecipe              = recipe;
-
 				std::unordered_map<std::string, int32_t> stock;
 				const bool                               stockKnown = ReadInputStock(building, stock);
 
@@ -236,23 +240,16 @@ namespace Waila
 				FillEntry(outInfo.recipeOutput, Fields::RecipeOutputClass(recipe), outInfo.recipeOutputCount);
 			}
 
-			// pattern: UCrCraftingComponent::GetCraftingFragment
-			// 48 89 5C 24 ?? 57 48 83 EC ?? 48 8B 99 ...
-			auto fnGetFrag = Waila::Functions::GetCraftingFragment();
-			if (fnGetFrag)
+			if (frag)
 			{
-				const FCrCraftingFragment* frag = fnGetFrag(comp);
-				if (frag)
-				{
-					outInfo.craftingMultiplier = Fields::ValueOr<int32_t>(Fields::FragMultiplier, frag, outInfo.craftingMultiplier);
-					outInfo.bMissingItems      = Fields::ValueOr<bool>(Fields::FragMissingItems, frag);
-					outInfo.bOutputFull        = Fields::ValueOr<bool>(Fields::FragOutputFull, frag);
+				outInfo.craftingMultiplier = Fields::ValueOr<int32_t>(Fields::FragMultiplier, frag, outInfo.craftingMultiplier);
+				outInfo.bMissingItems      = Fields::ValueOr<bool>(Fields::FragMissingItems, frag);
+				outInfo.bOutputFull        = Fields::ValueOr<bool>(Fields::FragOutputFull, frag);
 
-					// The live speed, as the rail card takes it; the settings value
-					// above stands in when the fragment can't be read.
-					const float liveSpeed = Fields::ValueOr<float>(Fields::FragSpeed, frag);
-					if (liveSpeed > 0.0f) outInfo.craftingSpeed = liveSpeed;
-				}
+				// The live speed, as the rail card takes it; the settings value
+				// above stands in when the fragment can't be read.
+				const float liveSpeed = Fields::ValueOr<float>(Fields::FragSpeed, frag);
+				if (liveSpeed > 0.0f) outInfo.craftingSpeed = liveSpeed;
 			}
 		}
 

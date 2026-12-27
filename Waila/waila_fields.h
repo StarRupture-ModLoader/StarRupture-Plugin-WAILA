@@ -339,6 +339,16 @@ namespace Waila::Fields
 		return first;
 	}
 
+	// The recipe a crafter is on: the queued one, else the one the player picked,
+	// or null when there is neither. ItemsToCraft is empty while a crafter waits
+	// for input (seen on every crafter just after a save loads); the fragment
+	// still holds the picked recipe (INFERRED).
+	inline SDK::UAuItemRecipeData* RecipeOf(const QueuedCraft& first, const SDK::FCrCraftingFragment* fragment)
+	{
+		if (first.recipe || !fragment) return first.recipe;
+		return static_cast<SDK::UAuItemRecipeData*>(ValueOr<SDK::UCrItemRecipeData*>(FragSelected, fragment, nullptr));
+	}
+
 	// Counts a placement sockets component's sockets, and those in use.
 	inline void CountSockets(const SDK::UAuActorPlacementSocketsComponent* component, int32_t& total, int32_t& used)
 	{

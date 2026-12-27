@@ -6,7 +6,7 @@
     msbuild Tests\RailNetworkTests\RailNetworkTests.vcxproj /p:Configuration=Release /p:Platform=x64
     build\tests\rail_network_tests.exe
 
-  The header has no game types, so nothing else is compiled. The tests
+  The headers have no game types, so nothing else is compiled. The tests
   read fixtures\supermagnet-platform.txt next to this file.
 -->
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
@@ -57,6 +57,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\Waila\rail_network.h" />
     <ClInclude Include="..\..\Waila\package_rates.h" />
+    <ClInclude Include="..\..\Waila\machine_state.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

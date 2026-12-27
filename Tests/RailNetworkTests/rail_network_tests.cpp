@@ -4,6 +4,7 @@
 // of a rail card and its From/To lines.
 // Prints each failure and returns non-zero when any check fails.
 
+#include "machine_state.h"
 #include "rail_network.h"
 #include "package_rates.h"
 
@@ -1048,11 +1049,29 @@ namespace
 	}
 }
 
+// A drill or extractor has a recipe with no inputs; only the recipe decides
+// whether it is idle.
+static void TestMachineStates()
+{
+	using Waila::MachineState;
+	using Waila::MachineStateOf;
+
+	Check(MachineStateOf(true, false, false, false) == MachineState::Working, "a recipe and no stop: working");
+	Check(MachineStateOf(true, false, true, false) == MachineState::OutputFull, "a recipe with its output full: output full");
+	Check(MachineStateOf(true, true, false, false) == MachineState::NoPower, "a recipe without power: no power");
+	Check(MachineStateOf(true, true, true, true) == MachineState::NoPower, "no power comes before the item stalls");
+	Check(MachineStateOf(true, false, true, true) == MachineState::OutputFull, "output full comes before starved");
+	Check(MachineStateOf(true, false, false, true) == MachineState::Starved, "missing items: starved");
+	Check(MachineStateOf(false, false, false, false) == MachineState::NoRecipe, "no recipe: idle");
+	Check(MachineStateOf(false, true, true, true) == MachineState::NoRecipe, "no recipe says so whatever else is set");
+}
+
 int main()
 {
 	std::string dir = __FILE__;
 	dir.erase(dir.find_last_of("\\/") + 1);
 
+	TestMachineStates();
 	TestSocketNames();
 	TestLanesStaySeparate();
 	TestJunctionStorageAndInputs();

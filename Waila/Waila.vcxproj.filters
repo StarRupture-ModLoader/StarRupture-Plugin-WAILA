@@ -63,6 +63,9 @@
     <ClInclude Include="rail_mass.h">
       <Filter>Handlers</Filter>
     </ClInclude>
+    <ClInclude Include="machine_state.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="rail_network.h">
       <Filter>Handlers</Filter>
     </ClInclude>
