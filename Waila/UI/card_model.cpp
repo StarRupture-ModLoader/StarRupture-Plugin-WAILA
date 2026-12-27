@@ -25,6 +25,13 @@ namespace Waila::UI
 		// point of the layout.
 		constexpr size_t kMaxStockSlots = 6;
 
+		// A building the player turned off, whichever card it gets.
+		void ShowSwitchedOff(CardModel& out)
+		{
+			out.status     = Health::Warn;
+			out.statusText = "Switched off";
+		}
+
 		std::string Num(int32_t v)
 		{
 			char buf[24];
@@ -98,8 +105,9 @@ namespace Waila::UI
 	{
 		BeginCard(out, Accent::Crafter, info.crafterClass, info.buildingDesc, info.buildingData);
 
-		const MachineState state = MachineStateOf(info.currentRecipe != "(idle)", info.bNoPower, info.bOutputFull, info.bMissingItems);
-		const bool         idle  = state == MachineState::NoRecipe;
+		const MachineState state =
+			MachineStateOf(info.currentRecipe != "(idle)", info.bSwitchedOff, info.bNoPower, info.bOutputFull, info.bMissingItems);
+		const bool idle = state == MachineState::NoRecipe;
 
 		const std::string recipeName = info.currentRecipeDisplayName.empty() ? info.currentRecipe : info.currentRecipeDisplayName;
 
@@ -127,7 +135,9 @@ namespace Waila::UI
 		// A stop the game reports for another reason comes first; then output full,
 		// the more actionable of the two item stalls.
 		out.status = Health::Bad;
-		if (state == MachineState::NoPower)
+		if (state == MachineState::SwitchedOff)
+			ShowSwitchedOff(out);
+		else if (state == MachineState::NoPower)
 			out.statusText = "No power";
 		else if (state == MachineState::OutputFull)
 			out.statusText = "Output full";
@@ -159,11 +169,11 @@ namespace Waila::UI
 				slot.rate = std::string(full) + "/min";
 
 				// Short when the store can't fund the next cycle and what has been
-				// arriving doesn't make up the difference. A machine stopped for power
-				// or blocked by a full output isn't waiting on its inputs, so none is
-				// blamed. Gaps under a tenth of the need are delivery jitter, not a
-				// shortage.
-				if (!info.bNoPower && !info.bOutputFull && in.have >= 0 && in.have < in.need && in.arrivalPerMin >= 0.0f)
+				// arriving doesn't make up the difference. A machine that is switched off,
+				// stopped for power or blocked by a full output isn't waiting on its
+				// inputs, so none is blamed. Gaps under a tenth of the need are delivery
+				// jitter, not a shortage.
+				if ((IsProducing(state) || state == MachineState::Starved) && in.have >= 0 && in.have < in.need && in.arrivalPerMin >= 0.0f)
 				{
 					const float missing = in.perMin - in.arrivalPerMin;
 					if (missing >= in.perMin * 0.1f && missing >= 0.5f)
@@ -200,7 +210,7 @@ namespace Waila::UI
 			const float perMinute = info.outputPerMin > 0.0f ? info.outputPerMin : 0.0f;
 
 			char num[24];
-			Draw::FormatNumber(num, sizeof(num), out.status == Health::Bad ? 0.0f : perMinute);
+			Draw::FormatNumber(num, sizeof(num), IsProducing(state) ? perMinute : 0.0f);
 			out.rateValue = num;
 			out.rateUnit  = "/min";
 
@@ -212,7 +222,7 @@ namespace Waila::UI
 			snprintf(cycle, sizeof(cycle), "of %s/min, %s cycle", full, secs);
 			out.rateSub = cycle;
 
-			if (out.status != Health::Bad)
+			if (IsProducing(state))
 			{
 				// The countdown takes the header slot instead of "Working" — a
 				// pulsing green dot beside a ticking timer already says the machine
@@ -445,10 +455,7 @@ namespace Waila::UI
 				out.status     = Health::Good;
 				out.statusText = "On grid";
 				break;
-			case 2:
-				out.status     = Health::Warn;
-				out.statusText = "Switched off";
-				break;
+			case 2: ShowSwitchedOff(out); break;
 			default:
 				out.status     = Health::Bad;
 				out.statusText = "Off grid";

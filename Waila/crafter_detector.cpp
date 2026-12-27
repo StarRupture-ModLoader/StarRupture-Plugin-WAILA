@@ -177,7 +177,8 @@ namespace Waila
 
 		// The game's own reason a building stands still for want of power; read
 		// here, on the tick, and kept as a plain flag.
-		outInfo.bNoPower = building->GetBuildingState() == ECrBuildingState::NoElectricity;
+		outInfo.bNoPower     = building->GetBuildingState() == ECrBuildingState::NoElectricity;
+		outInfo.bSwitchedOff = building->GetGridConnectionStatus() == ECrBuildingGridConnectionStatus::ConnectedAndOff;
 
 		outInfo.craftingSpeed = Fields::ValueOr<float>(Fields::SettingsSpeed, Fields::CraftingSettings.In(crafter), outInfo.craftingSpeed);
 

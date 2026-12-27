@@ -53,6 +53,7 @@ namespace Waila
 		bool        bMissingItems      = false; // FCrCraftingFragment::bIsMissingItems
 		bool        bOutputFull        = false; // FCrCraftingFragment::bOutputFull
 		bool        bNoPower           = false; // the building reports ECrBuildingState::NoElectricity
+		bool        bSwitchedOff       = false; // the building's grid status is ConnectedAndOff
 
 		// Recipe inputs and output, in the order the recipe declares them.
 		// The inputs are empty with no recipe, and for a recipe that takes none.

@@ -1053,17 +1053,27 @@ namespace
 // whether it is idle.
 static void TestMachineStates()
 {
+	using Waila::IsProducing;
 	using Waila::MachineState;
 	using Waila::MachineStateOf;
 
-	Check(MachineStateOf(true, false, false, false) == MachineState::Working, "a recipe and no stop: working");
-	Check(MachineStateOf(true, false, true, false) == MachineState::OutputFull, "a recipe with its output full: output full");
-	Check(MachineStateOf(true, true, false, false) == MachineState::NoPower, "a recipe without power: no power");
-	Check(MachineStateOf(true, true, true, true) == MachineState::NoPower, "no power comes before the item stalls");
-	Check(MachineStateOf(true, false, true, true) == MachineState::OutputFull, "output full comes before starved");
-	Check(MachineStateOf(true, false, false, true) == MachineState::Starved, "missing items: starved");
-	Check(MachineStateOf(false, false, false, false) == MachineState::NoRecipe, "no recipe: idle");
-	Check(MachineStateOf(false, true, true, true) == MachineState::NoRecipe, "no recipe says so whatever else is set");
+	Check(MachineStateOf(true, false, false, false, false) == MachineState::Working, "a recipe and no stop: working");
+	Check(MachineStateOf(true, false, false, true, false) == MachineState::OutputFull, "a recipe with its output full: output full");
+	Check(MachineStateOf(true, false, true, false, false) == MachineState::NoPower, "a recipe without power: no power");
+	Check(MachineStateOf(true, false, true, true, true) == MachineState::NoPower, "no power comes before the item stalls");
+	Check(MachineStateOf(true, false, false, true, true) == MachineState::OutputFull, "output full comes before starved");
+	Check(MachineStateOf(true, false, false, false, true) == MachineState::Starved, "missing items: starved");
+	Check(MachineStateOf(false, false, false, false, false) == MachineState::NoRecipe, "no recipe: idle");
+	Check(MachineStateOf(false, false, true, true, true) == MachineState::NoRecipe, "no recipe says so whatever else is set");
+
+	// Switched off: with inputs the other flags can all be set; a drill or extractor has none.
+	Check(MachineStateOf(true, true, false, false, false) == MachineState::SwitchedOff, "switched off comes before working");
+	Check(MachineStateOf(true, true, true, false, false) == MachineState::SwitchedOff, "switched off comes before no power");
+	Check(MachineStateOf(true, true, false, true, false) == MachineState::SwitchedOff, "switched off comes before output full");
+	Check(MachineStateOf(true, true, false, false, true) == MachineState::SwitchedOff, "switched off comes before missing items");
+	Check(MachineStateOf(true, true, true, true, true) == MachineState::SwitchedOff, "switched off comes before every stop");
+	Check(!IsProducing(MachineState::SwitchedOff), "switched off: no rate and no countdown");
+	Check(IsProducing(MachineState::Working), "working: rate and countdown");
 }
 
 int main()
